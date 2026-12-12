@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TỪ ĐỒ VẬT ĐẾN HÌNH PHẲNG – Toán 1 · Chủ đề 2</title>
+  <style>
+    /* ==========================================================================
+       1. THIẾT LẬP GIAO DIỆN CÔNG NGHỆ 3D TƯƠI SÁNG, SẮC NÉT CHO HỌC SINH LỚP 1
+       ========================================================================== */
+    :root {
+      --bg-deep: #0b1e38;
+      --bg-mid: #13315c;
+      --bg-card: rgba(19, 49, 92, 0.88);
+      --accent-teal: #14b8a6;
+      --accent-teal-light: #2dd4bf;
+      --accent-gold: #fbbf24;
+      --accent-gold-dark: #d97706;
+      --accent-coral: #fb7185;
+      --accent-sky: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-glow: rgba(45, 212, 191, 0.45);
+      --shadow-3d: 0 12px 28px rgba(4, 12, 26, 0.55);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #1d4ed8 0%, #0f294a 48%, #071326 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+    }
+
+    /* Bố cục tổng thể: 16:9 tối ưu trình chiếu & xếp dọc trên màn hình nhỏ */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Thanh trên cùng (Header) */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(7, 19, 38, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-teal), #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(20, 184, 166, 0.4);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      color: var(--accent-gold);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Nút bấm nổi 3D chuẩn lớp 1 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+      color: #fff;
+      background: rgba(30, 58, 138, 0.85);
+      box-shadow: 0 4px 0 rgba(7, 19, 38, 0.8), 0 6px 14px rgba(0, 0, 0, 0.35);
+      min-height: 42px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(7, 19, 38, 0.8);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      color: #1e1b18;
+      box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      color: #042f2e;
+      box-shadow: 0 4px 0 #115e59, 0 8px 18px rgba(20, 184, 166, 0.35);
+    }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #9f1239;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 39, 74, 0.8);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.84rem;
+      min-height: 36px;
+      border-radius: 11px;
+    }
+
+    /* Vùng sân khấu chính */
+    #main-stage {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Canvas WebGL & Fallback 2D */
+    #scene-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      touch-action: none;
+    }
+
+    #gl-canvas, #fallback-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #fallback-canvas {
+      display: none;
+    }
+
+    /* Thanh hướng dẫn nổi phía trên sân khấu */
+    #instruction-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 780px);
+      background: rgba(9, 26, 52, 0.9);
+      border: 2px solid var(--accent-teal);
+      border-radius: 18px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-3d);
+      z-index: 10;
+    }
+
+    #instruction-text {
+      font-size: clamp(1rem, 1.7vw, 1.22rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+    }
+
+    #instruction-sub {
+      font-size: 0.85rem;
+      color: var(--accent-teal-light);
+      margin-top: 2px;
+    }
+
+    .speak-btn {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-gold);
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--accent-gold);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .speak-btn:hover {
+      background: rgba(251, 191, 36, 0.35);
+    }
+
+    /* Bảng điều khiển tương tác bên phải (hoặc bên dưới trên màn hình hẹp) */
+    #side-panel {
+      width: 400px;
+      max-width: 44vw;
+      background: rgba(11, 30, 56, 0.92);
+      border-left: 2px solid rgba(45, 212, 191, 0.3);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      z-index: 12;
+      flex-shrink: 0;
+    }
+
+    #side-panel.hidden {
+      display: none;
+    }
+
+    .panel-card {
+      background: rgba(19, 49, 92, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-teal-light);
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Nhãn kết quả tách hình chữ lớn */
+    .shape-reveal-box {
+      text-align: center;
+      padding: 14px 10px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(251, 191, 36, 0.2));
+      border: 2px solid var(--accent-gold);
+      border-radius: 18px;
+      animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .shape-reveal-name {
+      font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+      font-weight: 900;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 10px rgba(251, 191, 36, 0.35);
+      margin: 4px 0;
+    }
+
+    .shape-reveal-desc {
+      font-size: 1.02rem;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Lưới thẻ chọn đáp án có hình minh họa */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .option-card {
+      background: rgba(15, 39, 74, 0.92);
+      border: 2.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-height: 98px;
+    }
+
+    .option-card:hover {
+      border-color: var(--accent-sky);
+      transform: translateY(-2px);
+    }
+
+    .option-card.selected {
+      border-color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.2);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    .option-card.correct {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.25);
+    }
+
+    .option-card.wrong {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.22);
+    }
+
+    /* Hộp phản hồi */
+    .feedback-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback-box.ok {
+      background: rgba(22, 163, 74, 0.28);
+      border: 2px solid #4ade80;
+      color: #dcfce7;
+    }
+
+    .feedback-box.hint {
+      background: rgba(217, 119, 6, 0.28);
+      border: 2px solid var(--accent-gold);
+      color: #fef3c7;
+    }
+
+    /* Màn hình phủ (Intro / Menu) */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 25;
+      pointer-events: auto;
+      background: radial-gradient(circle at 50% 50%, rgba(7, 19, 38, 0.25) 0%, rgba(7, 19, 38, 0.65) 100%);
+    }
+
+    .overlay-screen.hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .hero-card {
+      background: rgba(9, 25, 49, 0.9);
+      backdrop-filter: blur(10px);
+      border: 2.5px solid rgba(45, 212, 191, 0.65);
+      border-radius: 28px;
+      padding: clamp(18px, 3vw, 32px);
+      text-align: center;
+      max-width: 680px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      margin-top: auto;
+      margin-bottom: 18px;
+      pointer-events: auto;
+      position: relative;
+      z-index: 26;
+    }
+
+    .hero-subtitle {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.22);
+      border: 1px solid var(--accent-teal-light);
+      color: var(--accent-teal-light);
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 3.6vw, 2.7rem);
+      font-weight: 900;
+      margin: 0 0 10px;
+      background: linear-gradient(90deg, #fde047, #fbbf24, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin: 0 0 18px;
+      line-height: 1.45;
+    }
+
+    .btn-start-big {
+      font-size: 1.3rem;
+      padding: 14px 36px;
+      border-radius: 999px;
+      min-height: 56px;
+    }
+
+    /* Menu chọn 3 bài học */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: min(96%, 980px);
+      pointer-events: auto;
+      position: relative;
+      z-index: 26;
+    }
+
+    .lesson-card {
+      background: rgba(11, 31, 61, 0.95);
+      backdrop-filter: blur(10px);
+      border: 2.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 24px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: var(--shadow-3d);
+      color: #fff;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 16px 32px rgba(251, 191, 36, 0.25);
+    }
+
+    .lesson-tag {
+      background: var(--accent-teal);
+      color: #042f2e;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .lesson-card h3 {
+      margin: 4px 0;
+      font-size: 1.2rem;
+      color: var(--accent-gold);
+    }
+
+    .lesson-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Khu vực bài 8 - Bàn ghép hình 2D tương tác chuẩn xác trên mặt bàn */
+    #tangram-board-wrap {
+      position: absolute;
+      inset: 76px 14px 14px 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+    }
+
+    #tangram-board-wrap.active {
+      display: flex;
+    }
+
+    #tangram-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 45%, #1e4620 0%, #143318 75%, #0d2310 100%);
+      border: 4px solid #b45309;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 12px 30px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #tangram-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Dãy lặp Bài 9 Lượt 2 */
+    .pattern-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: rgba(7, 19, 38, 0.75);
+      border-radius: 16px;
+      border: 2px dashed rgba(56, 189, 248, 0.4);
+      margin-top: 8px;
+    }
+
+    .pattern-slot {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: rgba(30, 58, 138, 0.55);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pattern-slot.group-highlight {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.75);
+      transform: scale(1.08);
+    }
+
+    .pattern-slot.missing {
+      border: 2.5px dashed var(--accent-gold);
+      background: rgba(251, 191, 36, 0.14);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    /* Bảng đánh giá & khen thưởng cuối mô phỏng */
+    .eval-card {
+      background: linear-gradient(145deg, rgba(19, 49, 92, 0.95), rgba(11, 30, 56, 0.98));
+      border: 2.5px solid var(--accent-gold);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(251, 191, 36, 0.2);
+      animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .eval-stars {
+      font-size: 2.1rem;
+      letter-spacing: 6px;
+      margin: 6px 0;
+      filter: drop-shadow(0 3px 8px rgba(251, 191, 36, 0.55));
+    }
+
+    .eval-badge-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .eval-list {
+      text-align: left;
+      background: rgba(7, 19, 38, 0.65);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.92rem;
+    }
+
+    .eval-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .eval-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .eval-encourage {
+      background: rgba(20, 184, 166, 0.18);
+      border: 1.5px solid var(--accent-teal-light);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    /* Modal chung (Thông tin học liệu) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 11, 24, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0f274a;
+      border: 2px solid var(--accent-teal);
+      border-radius: 24px;
+      width: min(96%, 760px);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      background: rgba(7, 19, 38, 0.9);
+      border-bottom: 1px solid rgba(45, 212, 191, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--accent-gold);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      line-height: 1.55;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+
+    .info-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      vertical-align: top;
+    }
+
+    .info-table td:first-child {
+      width: 34%;
+      font-weight: 700;
+      color: var(--accent-teal-light);
+    }
+
+    /* Chân trang (Footer) cố định ngoài vùng mô hình */
+    #app-footer {
+      background: rgba(5, 14, 29, 0.95);
+      border-top: 1px solid rgba(45, 212, 191, 0.25);
+      padding: 6px 16px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Responsive màn hình hẹp (điện thoại / máy tính bảng dọc) */
+    @media (max-width: 860px) {
+      #main-stage {
+        flex-direction: column;
+      }
+      #side-panel {
+        width: 100%;
+        max-width: 100%;
+        height: 46%;
+        border-left: none;
+        border-top: 2px solid rgba(45, 212, 191, 0.35);
+      }
+      .menu-grid {
+        grid-template-columns: 1fr;
+        max-height: 75vh;
+        overflow-y: auto;
+      }
+      #instruction-banner {
+        top: 6px;
+        padding: 7px 12px;
+      }
+      #tangram-board-wrap {
+        inset: 66px 8px 8px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
+    <header id="top-bar">
+      <div class="brand-group">
+        <span class="brand-badge">Toán 1 · Chủ đề 2</span>
+        <span class="brand-title">TỪ ĐỒ VẬT ĐẾN HÌNH PHẲNG</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-home" class="btn btn-ghost btn-sm" title="Về màn hình chọn bài" style="display:none;">🏠 Chọn bài</button>
+        <button id="btn-sound" class="btn btn-ghost btn-sm" title="Bật hoặc tắt âm thanh">🔊 Âm thanh: Bật</button>
+
+        <button id="btn-info" class="btn btn-ghost btn-sm" title="Thông tin học liệu">ℹ️ Thông tin</button>
+      </div>
+    </header>
+
+    <!-- SÂN KHẤU CHÍNH -->
+    <main id="main-stage">
+      <div id="scene-container">
+        <!-- WebGL 3D Canvas -->
+        <canvas id="gl-canvas"></canvas>
+        <!-- Canvas 2D dự phòng nếu trình duyệt không hỗ trợ WebGL -->
+        <canvas id="fallback-canvas"></canvas>
+
+        <!-- Bảng hướng dẫn nhiệm vụ hiện tại -->
+        <div id="instruction-banner" style="display:none;">
+          <div>
+            <div id="instruction-text">Chào mừng các em đến với bài học!</div>
+            <div id="instruction-sub">Kéo nhẹ để xoay vật mẫu, chạm vào mặt được yêu cầu.</div>
+          </div>
+          <button id="btn-play-prompt" class="speak-btn" title="Nghe lại hướng dẫn">🔊</button>
+        </div>
+
+        <!-- Bàn ghép hình 2D chuẩn tỉ lệ cho Bài 8 -->
+        <div id="tangram-board-wrap">
+          <canvas id="tangram-canvas"></canvas>
+        </div>
+
+        <!-- MÀN HÌNH MỞ ĐẦU -->
+        <section id="screen-intro" class="overlay-screen">
+          <div class="hero-card">
+            <div class="hero-subtitle">Toán 1 · Chủ đề 2 · Kết nối tri thức với cuộc sống</div>
+            <h1 class="hero-title">TỪ ĐỒ VẬT ĐẾN HÌNH PHẲNG</h1>
+            <p class="hero-desc">
+              Quan sát bàn học 3D với khay đồ vật quen thuộc, chạm để khám phá hình vuông, hình tròn, hình tam giác, hình chữ nhật và thực hành lắp ghép sáng tạo!
+            </p>
+            <button type="button" id="btn-start" class="btn btn-gold btn-start-big" onclick="App.goMenu()">▶ Bắt đầu</button>
+          </div>
+        </section>
+
+        <!-- MÀN HÌNH CHỌN 3 HOẠT ĐỘNG -->
+        <section id="screen-menu" class="overlay-screen hidden">
+          <div style="text-align:center; margin-bottom:14px; z-index:26;">
+            <span class="brand-badge" style="font-size:0.95rem; padding:6px 16px;">Chọn một bài học để bắt đầu</span>
+          </div>
+          <div class="menu-grid">
+            <button type="button" class="lesson-card" data-lesson="7" onclick="App.startLesson(7)">
+              <span class="lesson-tag">Bài 7 · Trang 46–49</span>
+              <div style="font-size:2.4rem;">🟨 🟠 🔺 ▭</div>
+              <h3>Khám phá bốn hình</h3>
+              <p>Chạm mặt đồ vật 3D để tách ra hình vuông, hình tròn, hình tam giác, hình chữ nhật và luyện tìm đúng hình.</p>
+            </button>
+
+            <button type="button" class="lesson-card" data-lesson="8" onclick="App.startLesson(8)">
+              <span class="lesson-tag">Bài 8 · Trang 50–53</span>
+              <div style="font-size:2.4rem;">🏠 🧩 ✨</div>
+              <h3>Lắp ghép, xếp hình</h3>
+              <p>Dùng bộ 5 miếng bìa hình học để ghép hình vuông, ghép ngôi nhà và sáng tạo hình mới theo ý thích.</p>
+            </button>
+
+            <button type="button" class="lesson-card" data-lesson="9" onclick="App.startLesson(9)">
+              <span class="lesson-tag">Bài 9 · Trang 54–55</span>
+              <div style="font-size:2.4rem;">🔍 🎯 🔄</div>
+              <h3>Luyện tập chung</h3>
+              <p>Tìm dạng hình của đồ vật quanh em, tìm hình còn thiếu trong dãy lặp và liên hệ thực tế lớp học.</p>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- BẢNG TƯƠNG TÁC BÊN PHẢI -->
+      <aside id="side-panel" class="hidden">
+        <div id="side-content"></div>
+      </aside>
+    </main>
+
+    <!-- CHÂN GIAO DIỆN NGOÀI VÙNG MÔ HÌNH -->
+    <footer id="app-footer">
+      Lương Thị Vân Anh - Trường Tiểu học Quốc Tuấn - An Quang
+    </footer>
+  </div>
+
+  <!-- MODAL THÔNG TIN HỌC LIỆU -->
+  <div id="modal-info" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="info-modal-title">ℹ️ Thông tin học liệu</h2>
+        <button class="btn btn-ghost btn-sm" id="close-info">✕ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <table class="info-table">
+          <tr><td>Tên học liệu</td><td><strong>TỪ ĐỒ VẬT ĐẾN HÌNH PHẲNG</strong></td></tr>
+          <tr><td>Môn học / Lớp</td><td>Toán – Lớp 1</td></tr>
+          <tr><td>Chủ đề & Bài học</td><td>Chủ đề 2: Làm quen với một số hình phẳng (Bài 7, Bài 8, Bài 9)</td></tr>
+          <tr><td>Tác giả / Đơn vị</td><td>Lương Thị Vân Anh – Trường Tiểu học Quốc Tuấn – An Quang</td></tr>
+          <tr><td>Phiên bản</td><td>Phiên bản 1.0 (Chạy ngoại tuyến hoàn toàn trên một tệp HTML)</td></tr>
+          <tr><td>Hướng dẫn sử dụng</td><td>
+            • Nhấp đúp tệp <code>index.html</code> để mở trực tiếp trên trình duyệt (không cần Internet).<br>
+            • Bấm <strong>Bắt đầu</strong> để chọn trực tiếp Bài 7, Bài 8 hoặc Bài 9.<br>
+            • Trong Bài 7 & Bài 9: Kéo nhẹ chuột/ngón tay để xoay vật 3D; chạm vào mặt hoặc đường bao được yêu cầu để tách hình phẳng.<br>
+            • Trong Bài 8: Kéo thả hoặc chạm chọn miếng bìa rồi chạm ô đặt; dùng nút <strong>Xoay</strong> (45°) khi cần.
+
+          </td></tr>
+          <tr><td>Nguồn tham chiếu</td><td>
+            • Sách giáo khoa <em>Toán 1, Tập một</em>, bộ sách <em>Kết nối tri thức với cuộc sống</em>, Nhà xuất bản Giáo dục Việt Nam, trang 46–55.<br>
+            • Công văn số <strong>6633/SGDĐT-GDMN&amp;GDTH</strong> ngày 07/10/2026 của Sở Giáo dục và Đào tạo Hải Phòng.
+          </td></tr>
+          <tr><td>Quyền sử dụng & Lưu ý</td><td>
+            • Toàn bộ hình học 3D, hình minh họa SVG và âm thanh tổng hợp được tự dựng trong mã nguồn, không sử dụng tài nguyên bên ngoài và không thu thập dữ liệu cá nhân của học sinh.<br>
+            • <em>Ghi nhận hỗ trợ AI:</em> Học liệu có sự hỗ trợ của trí tuệ nhân tạo (AI) trong việc lập trình mô phỏng 3D và giao diện tương tác; giáo viên đã rà soát nội dung chuyên môn trước khi sử dụng và chia sẻ.
+          </td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       2. HỆ THỐNG DỮ LIỆU 3 MÔ-ĐUN BÀI HỌC & QUẢN LÝ ÂM THANH GIÁO VIÊN
+       ========================================================================== */
+    const DEFAULT_PROMPTS = {
+      // Màn hình mở đầu & Menu
+      intro_welcome: { label: "Màn hình mở đầu", text: "Chào mừng các em đến với bài học Từ đồ vật đến hình phẳng!" },
+      menu_select: { label: "Màn hình chọn bài", text: "Em hãy chọn một hoạt động để bắt đầu khám phá nhé!" },
+
+      // Bài 7: Khám phá 4 hình
+      b7_obj_0_prompt: { label: "Bài 7 - Vật 1 (Miếng bánh vuông) - Yêu cầu", text: "Em hãy chạm vào mặt trên của miếng bánh vuông." },
+      b7_obj_0_wrong: { label: "Bài 7 - Vật 1 - Nhắc chạm nhầm", text: "Chưa đúng rồi! Em hãy chạm vào mặt phẳng phía trên của miếng bánh nhé." },
+      b7_obj_0_reveal: { label: "Bài 7 - Vật 1 - Kết quả tách hình", text: "Mặt trên miếng bánh có dạng hình vuông." },
+      b7_obj_0_quiz: { label: "Bài 7 - Vật 1 - Câu hỏi nhận biết", text: "Hình nào dưới đây là hình vuông?" },
+
+      b7_obj_1_prompt: { label: "Bài 7 - Vật 2 (Đồng xu) - Yêu cầu", text: "Em hãy chạm vào mặt trước của đồng xu." },
+      b7_obj_1_wrong: { label: "Bài 7 - Vật 2 - Nhắc chạm nhầm", text: "Em hãy chạm vào mặt trước của đồng xu nhé." },
+      b7_obj_1_reveal: { label: "Bài 7 - Vật 2 - Kết quả tách hình", text: "Mặt đồng xu có dạng hình tròn." },
+      b7_obj_1_quiz: { label: "Bài 7 - Vật 2 - Câu hỏi nhận biết", text: "Đâu là hình tròn giống mặt đồng xu?" },
+
+      b7_obj_2_prompt: { label: "Bài 7 - Vật 3 (Biển báo) - Yêu cầu", text: "Em hãy chạm vào mặt biển báo giao thông." },
+      b7_obj_2_wrong: { label: "Bài 7 - Vật 3 - Nhắc chạm nhầm", text: "Em hãy chạm vào phần mặt trước của biển báo nhé." },
+      b7_obj_2_reveal: { label: "Bài 7 - Vật 3 - Kết quả tách hình", text: "Mặt biển báo có dạng hình tam giác." },
+      b7_obj_2_quiz: { label: "Bài 7 - Vật 3 - Câu hỏi nhận biết", text: "Em hãy chọn hình tam giác nhé!" },
+
+      b7_obj_3_prompt: { label: "Bài 7 - Vật 4 (Khung tranh) - Yêu cầu", text: "Em hãy chạm vào đường bao ngoài của khung tranh." },
+      b7_obj_3_wrong: { label: "Bài 7 - Vật 4 - Nhắc chạm nhầm", text: "Em hãy chạm vào viền khung tranh chữ nhật nhé." },
+      b7_obj_3_reveal: { label: "Bài 7 - Vật 4 - Kết quả tách hình", text: "Đường bao ngoài của khung tranh có dạng hình chữ nhật." },
+      b7_obj_3_quiz: { label: "Bài 7 - Vật 4 - Câu hỏi nhận biết", text: "Hình nào là hình chữ nhật?" },
+
+      b7_find_all: { label: "Bài 7 - Tìm đúng hình (Nhiều lựa chọn)", text: "Chọn tất cả các hình cùng loại theo yêu cầu rồi bấm Kiểm tra." },
+
+      // Bài 8: Lắp ghép, xếp hình
+      b8_round_1: { label: "Bài 8 - Lượt 1 (Ghép hình vuông)", text: "Lượt 1: Em hãy dùng hai miếng tam giác vuông cân để ghép thành một hình vuông." },
+      b8_round_2: { label: "Bài 8 - Lượt 2 (Ghép ngôi nhà)", text: "Lượt 2: Em hãy dùng cả năm miếng bìa để ghép thành ngôi nhà xinh xắn." },
+      b8_round_3: { label: "Bài 8 - Lượt 3 (Ghép tự do)", text: "Lượt 3: Em hãy tự do xếp năm miếng bìa thành hình em thích và đặt tên nhé!" },
+      b8_hint_rotate: { label: "Bài 8 - Gợi ý khi đặt lệch", text: "Miếng ghép chưa khớp rồi! Em thử xoay miếng này hoặc đặt đúng vị trí nhé!" },
+
+      // Bài 9: Luyện tập chung
+      b9_round_1: { label: "Bài 9 - Lượt 1 (Tìm hình quanh em)", text: "Quan sát phần được tô sáng trên mỗi đồ vật và chọn dạng hình tương ứng." },
+      b9_round_2: { label: "Bài 9 - Lượt 2 (Hình nào còn thiếu?)", text: "Quan sát dãy hình lặp lại và chọn hình thích hợp đặt vào dấu hỏi chấm." },
+      b9_apply: { label: "Bài 9 - Nhiệm vụ vận dụng thực tế", text: "Em hãy tìm một đồ vật trong lớp có một mặt dạng hình chữ nhật và chỉ vào mặt đó." }
+    };
+
+    // Kho lưu trữ tùy chỉnh của giáo viên (trong phiên làm việc + IndexedDB ngoại tuyến nếu trình duyệt cho phép)
+    const TeacherStore = {
+      prompts: JSON.parse(JSON.stringify(DEFAULT_PROMPTS)),
+      audioBuffers: {}, // key -> ObjectURL
+      db: null,
+
+      async init() {
+        try {
+          const req = indexedDB.open("Toan1_HinhPhang_TeacherDB", 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("settings")) {
+              db.createObjectStore("settings", { keyPath: "id" });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            const tx = this.db.transaction("settings", "readonly");
+            const store = tx.objectStore("settings");
+            const getAll = store.getAll();
+            getAll.onsuccess = () => {
+              for (const item of getAll.result) {
+                if (this.prompts[item.id]) {
+                  if (item.text) this.prompts[item.id].text = item.text;
+                  if (item.audioBlob) {
+                    this.audioBuffers[item.id] = URL.createObjectURL(item.audioBlob);
+                  }
+                }
+              }
+            };
+          };
+        } catch (err) {
+          // Chạy hoàn toàn trong bộ nhớ nếu IndexedDB bị hạn chế
+        }
+      },
+
+      getText(key) {
+        return this.prompts[key]?.text || "";
+      }
+    };
+
+    /* ==========================================================================
+       3. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO) & PHÁT GIỌNG GIÁO VIÊN
+       ========================================================================== */
+    const SoundManager = {
+      enabled: true,
+      ctx: null,
+      currentAudio: null,
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled && this.currentAudio) {
+          this.currentAudio.pause();
+        }
+        return this.enabled;
+      },
+
+      playTone(freqs, durations, type = "sine", gainVal = 0.16) {
+        if (!this.enabled) return;
+        try {
+          this.ensureCtx();
+          if (!this.ctx) return;
+          let t = this.ctx.currentTime;
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(gainVal, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + durations[idx]);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + durations[idx]);
+            t += durations[idx] * 0.85;
+          });
+        } catch (e) {}
+      },
+
+      playClick() {
+        this.playTone([520], [0.08], "triangle", 0.12);
+      },
+
+      playCorrect() {
+        this.playTone([523.25, 659.25, 783.99, 1046.5], [0.11, 0.11, 0.12, 0.28], "sine", 0.18);
+      },
+
+      playHint() {
+        this.playTone([340, 290], [0.14, 0.18], "triangle", 0.13);
+      },
+
+      playReveal() {
+        this.playTone([440, 554.37, 659.25], [0.12, 0.12, 0.25], "sine", 0.15);
+      },
+
+      // Phát âm thanh do giáo viên chèn vào (nếu có)
+      playPromptAudio(key) {
+        if (!this.enabled) return;
+        if (this.currentAudio) {
+          this.currentAudio.pause();
+          this.currentAudio = null;
+        }
+        const url = TeacherStore.audioBuffers[key];
+        if (url) {
+          this.currentAudio = new Audio(url);
+          this.currentAudio.play().catch(() => {});
+        }
+      }
+    };
+
+    /* ==========================================================================
+       4. MÔ-ĐUN DỮ LIỆU BÀI 7, BÀI 8, BÀI 9 (TÁCH BIỆT RÕ RÀNG)
+       ========================================================================== */
+    const ModuleBai7 = {
+      objects: [
+        {
+          id: "cake",
+          name: "Miếng bánh vuông",
+          shapeId: "square",
+          shapeName: "HÌNH VUÔNG",
+          promptKey: "b7_obj_0_prompt",
+          wrongKey: "b7_obj_0_wrong",
+          revealKey: "b7_obj_0_reveal",
+          quizKey: "b7_obj_0_quiz",
+          targetPart: "top",
+          options: [
+            { id: "opt1", shape: "square", label: "Hình vuông", color: "#fbbf24", rot: 0, correct: true },
+            { id: "opt2", shape: "circle", label: "Hình tròn", color: "#38bdf8", rot: 0, correct: false },
+            { id: "opt3", shape: "triangle", label: "Hình tam giác", color: "#fb7185", rot: 0, correct: false }
+          ]
+        },
+        {
+          id: "coin",
+          name: "Đồng xu",
+          shapeId: "circle",
+          shapeName: "HÌNH TRÒN",
+          promptKey: "b7_obj_1_prompt",
+          wrongKey: "b7_obj_1_wrong",
+          revealKey: "b7_obj_1_reveal",
+          quizKey: "b7_obj_1_quiz",
+          targetPart: "front",
+          options: [
+            { id: "opt1", shape: "triangle", label: "Hình tam giác", color: "#34d399", rot: 0, correct: false },
+            { id: "opt2", shape: "circle", label: "Hình tròn", color: "#fbbf24", rot: 0, correct: true },
+            { id: "opt3", shape: "rect", label: "Hình chữ nhật", color: "#a78bfa", rot: 0, correct: false }
+          ]
+        },
+        {
+          id: "sign",
+          name: "Biển báo giao thông",
+          shapeId: "triangle",
+          shapeName: "HÌNH TAM GIÁC",
+          promptKey: "b7_obj_2_prompt",
+          wrongKey: "b7_obj_2_wrong",
+          revealKey: "b7_obj_2_reveal",
+          quizKey: "b7_obj_2_quiz",
+          targetPart: "front",
+          options: [
+            { id: "opt1", shape: "square", label: "Hình vuông", color: "#60a5fa", rot: 0, correct: false },
+            { id: "opt2", shape: "rect", label: "Hình chữ nhật", color: "#f472b6", rot: 0, correct: false },
+            { id: "opt3", shape: "triangle", label: "Hình tam giác", color: "#facc15", rot: 0, correct: true }
+          ]
+        },
+        {
+          id: "frame",
+          name: "Khung tranh",
+          shapeId: "rect",
+          shapeName: "HÌNH CHỮ NHẬT",
+          promptKey: "b7_obj_3_prompt",
+          wrongKey: "b7_obj_3_wrong",
+          revealKey: "b7_obj_3_reveal",
+          quizKey: "b7_obj_3_quiz",
+          targetPart: "frame",
+          options: [
+            { id: "opt1", shape: "rect", label: "Hình chữ nhật", color: "#2dd4bf", rot: 0, correct: true },
+            { id: "opt2", shape: "square", label: "Hình vuông", color: "#fb923c", rot: 0, correct: false },
+            { id: "opt3", shape: "circle", label: "Hình tròn", color: "#f87171", rot: 0, correct: false }
+          ]
+        }
+      ],
+      // Các lượt luyện tập "Tìm đúng hình" (nhiều lựa chọn, đổi màu, kích cỡ, góc xoay)
+      findRounds: [
+        {
+          targetShape: "triangle",
+          question: "Em hãy chọn TẤT CẢ các hình tam giác:",
+          cards: [
+            { id: 1, shape: "triangle", color: "#fbbf24", size: 64, rot: 0, isTarget: true },
+            { id: 2, shape: "square", color: "#38bdf8", size: 58, rot: 25, isTarget: false },
+            { id: 3, shape: "triangle", color: "#fb7185", size: 52, rot: 145, isTarget: true },
+            { id: 4, shape: "circle", color: "#34d399", size: 60, rot: 0, isTarget: false },
+            { id: 5, shape: "rect", color: "#a78bfa", size: 64, rot: 15, isTarget: false }
+          ]
+        },
+        {
+          targetShape: "square",
+          question: "Em hãy chọn TẤT CẢ các hình vuông (chú ý cả hình đặt nghiêng nhé!):",
+          cards: [
+            { id: 1, shape: "square", color: "#2dd4bf", size: 56, rot: 45, isTarget: true },
+            { id: 2, shape: "rect", color: "#fbbf24", size: 64, rot: 0, isTarget: false },
+            { id: 3, shape: "triangle", color: "#f472b6", size: 60, rot: 30, isTarget: false },
+            { id: 4, shape: "square", color: "#fb923c", size: 64, rot: 0, isTarget: true },
+            { id: 5, shape: "circle", color: "#60a5fa", size: 56, rot: 0, isTarget: false }
+          ]
+        },
+        {
+          targetShape: "rect",
+          question: "Em hãy chọn TẤT CẢ các hình chữ nhật:",
+          cards: [
+            { id: 1, shape: "rect", color: "#facc15", size: 66, rot: 90, isTarget: true },
+            { id: 2, shape: "square", color: "#34d399", size: 58, rot: 0, isTarget: false },
+            { id: 3, shape: "circle", color: "#fb7185", size: 58, rot: 0, isTarget: false },
+            { id: 4, shape: "rect", color: "#38bdf8", size: 54, rot: 20, isTarget: true },
+            { id: 5, shape: "triangle", color: "#c084fc", size: 60, rot: 180, isTarget: false }
+          ]
+        }
+      ]
+    };
+
+    const ModuleBai8 = {
+      // Đơn vị cơ sở U: 1 hình vuông chuẩn cạnh U = 100
+      // Bộ 5 miếng bìa trang 50:
+      // 1) sq: hình vuông U x U
+      // 2) tri1, tri2: hai tam giác vuông cân tạo từ hình vuông U x U chia theo đường chéo (cạnh góc vuông U, cạnh huyền U*sqrt(2))
+      // 3) rect1, rect2: hai hình chữ nhật bằng nhau tạo từ hình vuông U x U chia đôi song song cạnh (U x U/2)
+      rounds: [
+        {
+          id: 1,
+          title: "Lượt 1: Ghép hình vuông",
+          promptKey: "b8_round_1",
+          pieceIds: ["tri1", "tri2"],
+          // Cấu hình đích tạo thành hình vuông cạnh U tâm (0, 0)
+          // Tam giác vuông cân chuẩn có các đỉnh (-U/2, -U/2), (U/2, -U/2), (-U/2, U/2) khi rot=0
+          // Khi rot=0: góc vuông ở góc trên-trái (-50, -50).
+          // Khi rot=180: góc vuông ở góc dưới-phải (+50, +50). Hai miếng ghép kín hình vuông [-50..50, -50..50]!
+          targets: [
+            { type: "tri", x: 0, y: 0, rot: 0 },
+            { type: "tri", x: 0, y: 0, rot: 180 }
+          ],
+          outlinePolys: [
+            [[-50, -50], [50, -50], [50, 50], [-50, 50]]
+          ]
+        },
+        {
+          id: 2,
+          title: "Lượt 2: Ghép ngôi nhà",
+          promptKey: "b8_round_2",
+          pieceIds: ["sq", "tri1", "tri2", "rect1", "rect2"],
+          // Ngôi nhà dựng từ đúng 5 miếng cùng hệ kích thước U=100:
+          // - Thân nhà: hình vuông 'sq' cạnh 100 tại tâm (0, 10) -> x: [-50..50], y: [-40..60]
+          // - Mái nhà: 2 tam giác vuông cân cạnh góc vuông 100 ghép khít đối xứng qua trục thẳng đứng x = 0:
+          //   + Tam giác gốc (-50,-50), (50,-50), (-50,50) có góc vuông tại (-50,-50):
+          //     * Khi rot = 180 độ (x' = -x, y' = -y):
+          //       (-50,-50) -> (50,50) [góc vuông]
+          //       (50,-50)  -> (-50,50)
+          //       (-50,50)  -> (50,-50)
+          //       Đặt tâm tại (-50, -90) => góc vuông nằm tại (0, -40), hai đỉnh còn lại tại (-100, -40) và (0, -140) (nửa mái trái).
+          //     * Khi rot = 270 độ (x' = y, y' = -x):
+          //       (-50,-50) -> (-50,50) [góc vuông]
+          //       (50,-50)  -> (-50,-50)
+          //       (-50,50)  -> (50,50)
+          //       Đặt tâm tại (50, -90) => góc vuông nằm tại (0, -40), hai đỉnh còn lại tại (0, -140) và (100, -40) (nửa mái phải).
+          //   => Hai tam giác (rot=180 tại (-50,-90) và rot=270 tại (50,-90)) ghép khít tuyệt đối
+          //      thành mái nhà tam giác cân đáy ngang [-100..100] tại y = -40, chung cạnh đứng từ (0, -40) lên đỉnh (0, -140)!
+          // - Bệ nhà: 2 miếng chữ nhật (100 x 50) xếp cạnh nhau thành bệ 200 x 50 ngay dưới thân nhà (y từ 60 đến 110):
+          //   + rect1 (rot=0, rộng 100 cao 50) tại (-50, 85) -> x: [-100..0], y: [60..110]
+          //   + rect2 (rot=0, rộng 100 cao 50) tại (50, 85)  -> x: [0..100], y: [60..110]
+          targets: [
+            { type: "tri", x: -50, y: -90, rot: 180 },
+            { type: "tri", x: 50, y: -90, rot: 270 },
+            { type: "sq", x: 0, y: 10, rot: 0 },
+            { type: "rect", x: -50, y: 85, rot: 0 },
+            { type: "rect", x: 50, y: 85, rot: 0 }
+          ],
+          outlinePolys: [
+            // Đường bao tổng thể ngôi nhà (mái + thân + bệ)
+            [[0, -140], [100, -40], [50, -40], [50, 60], [100, 60], [100, 110], [-100, 110], [-100, 60], [-50, 60], [-50, -40], [-100, -40]]
+          ]
+        },
+        {
+          id: 3,
+          title: "Lượt 3: Ghép tự do sáng tạo",
+          promptKey: "b8_round_3",
+          pieceIds: ["sq", "tri1", "tri2", "rect1", "rect2"],
+          targets: [],
+          outlinePolys: []
+        }
+      ]
+    };
+
+    const ModuleBai9 = {
+      items: [
+        {
+          id: "board",
+          name: "Mặt bảng lớp học",
+          shapeId: "rect",
+          shapeName: "Hình chữ nhật",
+          desc: "Mặt bảng lớp có 2 cạnh dài bằng nhau và 2 cạnh ngắn bằng nhau, có dạng hình chữ nhật.",
+          options: [
+            { shape: "square", label: "Hình vuông", color: "#fbbf24" },
+            { shape: "rect", label: "Hình chữ nhật", color: "#2dd4bf" },
+            { shape: "triangle", label: "Hình tam giác", color: "#fb7185" }
+          ]
+        },
+        {
+          id: "wheel",
+          name: "Bánh xe nhìn chính diện",
+          shapeId: "circle",
+          shapeName: "Hình tròn",
+          desc: "Đường bao ngoài của bánh xe khép kín, lăn được, có dạng hình tròn.",
+          options: [
+            { shape: "circle", label: "Hình tròn", color: "#38bdf8" },
+            { shape: "square", label: "Hình vuông", color: "#fb923c" },
+            { shape: "rect", label: "Hình chữ nhật", color: "#a78bfa" }
+          ]
+        },
+        {
+          id: "eke",
+          name: "Chiếc ê-ke học tập",
+          shapeId: "triangle",
+          shapeName: "Hình tam giác",
+          desc: "Đường bao ngoài của chiếc ê-ke có 3 cạnh và 3 góc, có dạng hình tam giác.",
+          options: [
+            { shape: "rect", label: "Hình chữ nhật", color: "#f472b6" },
+            { shape: "triangle", label: "Hình tam giác", color: "#facc15" },
+            { shape: "circle", label: "Hình tròn", color: "#34d399" }
+          ]
+        },
+        {
+          id: "stamp",
+          name: "Con tem thư",
+          shapeId: "square",
+          shapeName: "Hình vuông",
+          desc: "Đường bao của con tem có 4 cạnh bằng nhau, có dạng hình vuông.",
+          options: [
+            { shape: "square", label: "Hình vuông", color: "#fbbf24" },
+            { shape: "triangle", label: "Hình tam giác", color: "#60a5fa" },
+            { shape: "circle", label: "Hình tròn", color: "#fb7185" }
+          ]
+        }
+      ],
+      pattern: {
+        sequence: ["triangle", "circle", "square", "triangle", "circle", "square"],
+        answer: "triangle",
+        color: "#38bdf8",
+        options: [
+          { shape: "triangle", label: "Hình tam giác", color: "#38bdf8" },
+          { shape: "circle", label: "Hình tròn", color: "#38bdf8" },
+          { shape: "square", label: "Hình vuông", color: "#38bdf8" }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       5. TIỆN ÍCH VẼ HÌNH PHẲNG SVG SẮC NÉT CHO THẺ ĐÁP ÁN & DÃY LẶP
+       ========================================================================== */
+    function renderShapeSVG(shape, color = "#fbbf24", size = 54, rot = 0) {
+      let inner = "";
+      if (shape === "square") {
+        inner = `<rect x="22" y="22" width="56" height="56" rx="3" fill="${color}" stroke="#ffffff" stroke-width="4" />`;
+      } else if (shape === "circle") {
+        inner = `<circle cx="50" cy="50" r="30" fill="${color}" stroke="#ffffff" stroke-width="4" />`;
+      } else if (shape === "triangle") {
+        inner = `<polygon points="50,18 84,78 16,78" fill="${color}" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />`;
+      } else if (shape === "rect") {
+        inner = `<rect x="12" y="28" width="76" height="44" rx="3" fill="${color}" stroke="#ffffff" stroke-width="4" />`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="transform: rotate(${rot}deg); transition: transform 0.25s ease; overflow: visible;">${inner}</svg>`;
+    }
+
+    /* ==========================================================================
+       6. BỘ DỰNG 3D WEBGL TỰ VIẾT (KHÔNG CDN, CÓ CHIỀU SÂU, ÁNH SÁNG, BÓNG ĐỔ)
+          KÈM FALLBACK CANVAS 2D TỰ ĐỘNG NẾU WEBGL KHÔNG KHẢ DỤNG
+       ========================================================================== */
+    const Scene3D = {
+      gl: null,
+      canvas: null,
+      fallbackCanvas: null,
+      useWebGL: false,
+      program: null,
+      uniforms: {},
+      attribs: {},
+      meshes: {},
+
+      // Trạng thái camera & vật thể
+      mode: "intro", // "intro" | "b7" | "b9"
+      rotX: 0.42,
+      rotY: -0.35,
+      targetRotX: 0.42,
+      targetRotY: -0.35,
+      autoSpin: true,
+      currentObjectId: "cake",
+      extractedProgress: 0, // 0 -> 1 khi tách hình phẳng sang bên cạnh
+      extracting: false,
+      highlightPulse: 0,
+      lastTime: 0,
+
+      init() {
+        this.canvas = document.getElementById("gl-canvas");
+        this.fallbackCanvas = document.getElementById("fallback-canvas");
+
+        try {
+          const gl = this.canvas.getContext("webgl", { antialias: true, alpha: true }) ||
+                     this.canvas.getContext("experimental-webgl", { antialias: true, alpha: true });
+          if (gl) {
+            this.gl = gl;
+            this.useWebGL = true;
+            this.setupShaders();
+            this.buildAllMeshes();
+          }
+        } catch (e) {
+          this.useWebGL = false;
+        }
+
+        if (!this.useWebGL) {
+          this.canvas.style.display = "none";
+          this.fallbackCanvas.style.display = "block";
+        }
+
+        this.setupInteractions();
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+        requestAnimationFrame((t) => this.loop(t));
+      },
+
+      resize() {
+        const wrap = document.getElementById("scene-container");
+        const w = wrap.clientWidth || 640;
+        const h = wrap.clientHeight || 480;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (this.useWebGL && this.gl) {
+          this.canvas.width = Math.floor(w * dpr);
+          this.canvas.height = Math.floor(h * dpr);
+          this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+        } else {
+          this.fallbackCanvas.width = Math.floor(w * dpr);
+          this.fallbackCanvas.height = Math.floor(h * dpr);
+        }
+      },
+
+      setupShaders() {
+        const gl = this.gl;
+        const vsSource = `
+          attribute vec3 aPosition;
+          attribute vec3 aNormal;
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          varying vec3 vNormal;
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 worldPos = uModel * vec4(aPosition, 1.0);
+            vWorldPos = worldPos.xyz;
+            vNormal = mat3(uModel) * aNormal;
+            gl_Position = uProj * uView * worldPos;
+          }
+        `;
+        const fsSource = `
+          precision mediump float;
+          varying vec3 vNormal;
+          varying vec3 vWorldPos;
+          uniform vec4 uColor;
+          uniform float uEmissive;
+          void main() {
+            vec3 n = normalize(vNormal);
+            vec3 lightDir1 = normalize(vec3(0.45, 0.85, 0.65));
+            vec3 lightDir2 = normalize(vec3(-0.6, 0.3, -0.4));
+            float diff1 = max(dot(n, lightDir1), 0.0);
+            float diff2 = max(dot(n, lightDir2), 0.0) * 0.35;
+            float ambient = 0.42;
+            vec3 lit = uColor.rgb * (ambient + diff1 * 0.68 + diff2) + vec3(uEmissive);
+            gl_FragColor = vec4(lit, uColor.a);
+          }
+        `;
+
+        const compile = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        this.program = prog;
+
+        this.attribs.pos = gl.getAttribLocation(prog, "aPosition");
+        this.attribs.norm = gl.getAttribLocation(prog, "aNormal");
+        gl.enableVertexAttribArray(this.attribs.pos);
+        gl.enableVertexAttribArray(this.attribs.norm);
+
+        this.uniforms.proj = gl.getUniformLocation(prog, "uProj");
+        this.uniforms.view = gl.getUniformLocation(prog, "uView");
+        this.uniforms.model = gl.getUniformLocation(prog, "uModel");
+        this.uniforms.color = gl.getUniformLocation(prog, "uColor");
+        this.uniforms.emissive = gl.getUniformLocation(prog, "uEmissive");
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      },
+
+      createMesh(positions, normals) {
+        const gl = this.gl;
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        const normBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+
+        return { posBuf, normBuf, count: positions.length / 3 };
+      },
+
+      // Tạo hình hộp chữ nhật có tâm (0,0,0) kích thước (w, h, d)
+      buildBoxMesh(w, h, d) {
+        const hw = w / 2, hh = h / 2, hd = d / 2;
+        const pos = [], norm = [];
+        const addFace = (pts, n) => {
+          const idx = [0, 1, 2, 0, 2, 3];
+          idx.forEach(i => {
+            pos.push(...pts[i]);
+            norm.push(...n);
+          });
+        };
+        // Trước (+Z)
+        addFace([[-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]], [0, 0, 1]);
+        // Sau (-Z)
+        addFace([[hw, -hh, -hd], [-hw, -hh, -hd], [-hw, hh, -hd], [hw, hh, -hd]], [0, 0, -1]);
+        // Trên (+Y)
+        addFace([[-hw, hh, hd], [hw, hh, hd], [hw, hh, -hd], [-hw, hh, -hd]], [0, 1, 0]);
+        // Dưới (-Y)
+        addFace([[-hw, -hh, -hd], [hw, -hh, -hd], [hw, -hh, hd], [-hw, -hh, hd]], [0, -1, 0]);
+        // Phải (+X)
+        addFace([[hw, -hh, hd], [hw, -hh, -hd], [hw, hh, -hd], [hw, hh, hd]], [1, 0, 0]);
+        // Trái (-X)
+        addFace([[-hw, -hh, -hd], [-hw, -hh, hd], [-hw, hh, hd], [-hw, hh, -hd]], [-1, 0, 0]);
+        return this.createMesh(pos, norm);
+      },
+
+      // Tạo hình trụ (đồng xu / bánh xe) hướng trục Z
+      buildCylinderMesh(radius, depth, segs = 40) {
+        const hd = depth / 2;
+        const pos = [], norm = [];
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          const x0 = Math.cos(a0) * radius, y0 = Math.sin(a0) * radius;
+          const x1 = Math.cos(a1) * radius, y1 = Math.sin(a1) * radius;
+
+          // Mặt trước (+Z)
+          pos.push(0, 0, hd, x0, y0, hd, x1, y1, hd);
+          norm.push(0, 0, 1, 0, 0, 1, 0, 0, 1);
+
+          // Mặt sau (-Z)
+          pos.push(0, 0, -hd, x1, y1, -hd, x0, y0, -hd);
+          norm.push(0, 0, -1, 0, 0, -1, 0, 0, -1);
+
+          // Vành bên
+          const nx0 = Math.cos(a0), ny0 = Math.sin(a0);
+          const nx1 = Math.cos(a1), ny1 = Math.sin(a1);
+          pos.push(x0, y0, hd, x0, y0, -hd, x1, y1, -hd);
+          norm.push(nx0, ny0, 0, nx0, ny0, 0, nx1, ny1, 0);
+          pos.push(x0, y0, hd, x1, y1, -hd, x1, y1, hd);
+          norm.push(nx0, ny0, 0, nx1, ny1, 0, nx1, ny1, 0);
+        }
+        return this.createMesh(pos, norm);
+      },
+
+      // Tạo lăng trụ tam giác đều hoặc tam giác vuông (ê-ke) hướng trục Z
+      buildTriPrismMesh(pts2D, depth) {
+        const hd = depth / 2;
+        const pos = [], norm = [];
+        const [p0, p1, p2] = pts2D;
+        // Mặt trước (+Z)
+        pos.push(p0[0], p0[1], hd, p1[0], p1[1], hd, p2[0], p2[1], hd);
+        norm.push(0, 0, 1, 0, 0, 1, 0, 0, 1);
+        // Mặt sau (-Z)
+        pos.push(p0[0], p0[1], -hd, p2[0], p2[1], -hd, p1[0], p1[1], -hd);
+        norm.push(0, 0, -1, 0, 0, -1, 0, 0, -1);
+
+        // 3 cạnh bên
+        const edges = [[p0, p1], [p1, p2], [p2, p0]];
+        edges.forEach(([a, b]) => {
+          const dx = b[0] - a[0], dy = b[1] - a[1];
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = dy / len, ny = -dx / len;
+          pos.push(a[0], a[1], hd, a[0], a[1], -hd, b[0], b[1], -hd);
+          norm.push(nx, ny, 0, nx, ny, 0, nx, ny, 0);
+          pos.push(a[0], a[1], hd, b[0], b[1], -hd, b[0], b[1], hd);
+          norm.push(nx, ny, 0, nx, ny, 0, nx, ny, 0);
+        });
+        return this.createMesh(pos, norm);
+      },
+
+      buildAllMeshes() {
+        this.meshes.desk = this.buildBoxMesh(6.2, 0.22, 3.8);
+        this.meshes.tray = this.buildBoxMesh(3.4, 0.14, 2.2);
+        this.meshes.trayRimH = this.buildBoxMesh(3.5, 0.26, 0.12);
+        this.meshes.trayRimV = this.buildBoxMesh(0.12, 0.26, 2.2);
+        this.meshes.shadowDisc = this.buildCylinderMesh(1.15, 0.01, 32);
+
+        // Vật 1: Miếng bánh vuông (tỷ lệ mặt trên vuông vức 1.6 x 1.6, dày 0.65)
+        this.meshes.cakeBase = this.buildBoxMesh(1.6, 0.65, 1.6);
+        this.meshes.cakeTop = this.buildBoxMesh(1.62, 0.08, 1.62);
+
+        // Vật 2: Đồng xu (bán kính 0.92, dày 0.16)
+        this.meshes.coinBody = this.buildCylinderMesh(0.92, 0.16, 48);
+        this.meshes.coinInner = this.buildCylinderMesh(0.76, 0.18, 48);
+
+        // Vật 3: Biển báo tam giác đều (cạnh ~1.9)
+        const triPts = [[0, 0.98], [0.92, -0.62], [-0.92, -0.62]];
+        const triInnerPts = [[0, 0.72], [0.68, -0.46], [-0.68, -0.46]];
+        this.meshes.signOuter = this.buildTriPrismMesh(triPts, 0.12);
+        this.meshes.signInner = this.buildTriPrismMesh(triInnerPts, 0.14);
+        this.meshes.signPole = this.buildCylinderMesh(0.06, 0.9, 16);
+
+        // Vật 4: Khung tranh chữ nhật (rộng 2.1, cao 1.35)
+        this.meshes.frameBack = this.buildBoxMesh(2.05, 1.3, 0.1);
+        this.meshes.frameBarH = this.buildBoxMesh(2.2, 0.18, 0.18);
+        this.meshes.frameBarV = this.buildBoxMesh(0.18, 1.38, 0.18);
+
+        // Đồ vật Bài 9
+        this.meshes.boardBack = this.buildBoxMesh(2.4, 1.35, 0.12);
+        this.meshes.boardFrameH = this.buildBoxMesh(2.5, 0.14, 0.18);
+        this.meshes.boardFrameV = this.buildBoxMesh(0.14, 1.4, 0.18);
+
+        this.meshes.wheelTire = this.buildCylinderMesh(0.96, 0.34, 48);
+        this.meshes.wheelRim = this.buildCylinderMesh(0.58, 0.36, 36);
+
+        const ekePts = [[-0.85, -0.75], [0.95, -0.75], [-0.85, 0.95]];
+        this.meshes.ekeBody = this.buildTriPrismMesh(ekePts, 0.08);
+
+        this.meshes.stampBase = this.buildBoxMesh(1.5, 1.5, 0.06);
+        this.meshes.stampInner = this.buildBoxMesh(1.26, 1.26, 0.07);
+
+        // Các miếng phẳng tách ra
+        this.meshes.flatSquare = this.buildBoxMesh(1.45, 1.45, 0.05);
+        this.meshes.flatCircle = this.buildCylinderMesh(0.82, 0.05, 48);
+        this.meshes.flatTriangle = this.buildTriPrismMesh([[0, 0.88], [0.82, -0.56], [-0.82, -0.56]], 0.05);
+        this.meshes.flatRect = this.buildBoxMesh(1.9, 1.18, 0.05);
+      },
+
+      // Ma trận toán học 4x4 gọn nhẹ
+      matIdentity() {
+        return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+      },
+      matMultiply(a, b) {
+        const out = new Array(16).fill(0);
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            for (let k = 0; k < 4; k++) {
+              out[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+            }
+          }
+        }
+        return out;
+      },
+      matTranslate(m, x, y, z) {
+        const t = [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
+        return this.matMultiply(m, t);
+      },
+      matRotateX(m, rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const r = [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];
+        return this.matMultiply(m, r);
+      },
+      matRotateY(m, rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const r = [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1];
+        return this.matMultiply(m, r);
+      },
+      matPerspective(fov, aspect, near, far) {
+        const f = 1.0 / Math.tan(fov / 2);
+        const nf = 1 / (near - far);
+        return [
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0
+        ];
+      },
+
+      drawMesh(mesh, modelMat, rgba, emissive = 0.0) {
+        const gl = this.gl;
+        gl.uniformMatrix4fv(this.uniforms.model, false, new Float32Array(modelMat));
+        gl.uniform4fv(this.uniforms.color, new Float32Array(rgba));
+        gl.uniform1f(this.uniforms.emissive, emissive);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+        gl.vertexAttribPointer(this.attribs.pos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+        gl.vertexAttribPointer(this.attribs.norm, 3, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      },
+
+      // Thiết lập vật mẫu cho Bài 7 hoặc Bài 9
+      setObject(objId, mode = "b7") {
+        this.mode = mode;
+        this.currentObjectId = objId;
+        this.extractedProgress = 0;
+        this.extracting = false;
+        this.autoSpin = true;
+
+        // Đặt góc nghiêng ban đầu vừa phải để thấy rõ chiều sâu 3D của vật mẫu
+        if (objId === "cake") {
+          this.rotX = 0.65;
+          this.rotY = -0.45;
+        } else {
+          this.rotX = 0.25;
+          this.rotY = -0.42;
+        }
+      },
+
+      triggerExtract() {
+        this.autoSpin = false;
+        this.extracting = true;
+        // Xoay về chính diện mặt cần tách hình
+        if (this.currentObjectId === "cake") {
+          this.targetRotX = Math.PI / 2; // Nhìn thẳng mặt trên miếng bánh
+          this.targetRotY = 0;
+        } else {
+          this.targetRotX = 0;
+          this.targetRotY = 0;
+        }
+      },
+
+      replayExtract() {
+        this.extractedProgress = 0;
+        this.triggerExtract();
+      },
+
+      // Phân biệt thao tác kéo xoay và chạm chọn
+      setupInteractions() {
+        const targetEl = document.getElementById("scene-container");
+        let isDown = false;
+        let lastX = 0, lastY = 0;
+        let movedDist = 0;
+
+        const isInteractiveUI = (target) => {
+          if (!target || !target.closest) return false;
+          return Boolean(
+            target.closest("button") ||
+            target.closest("input") ||
+            target.closest("label") ||
+            target.closest(".overlay-screen:not(.hidden)") ||
+            target.closest("#instruction-banner") ||
+            target.closest("#tangram-board-wrap.active")
+          );
+        };
+
+        const onDown = (clientX, clientY, target) => {
+          if (isInteractiveUI(target)) {
+            isDown = false;
+            return;
+          }
+          isDown = true;
+          lastX = clientX;
+          lastY = clientY;
+          movedDist = 0;
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!isDown) return;
+          const dx = clientX - lastX;
+          const dy = clientY - lastY;
+          lastX = clientX;
+          lastY = clientY;
+          movedDist += Math.hypot(dx, dy);
+
+          if (movedDist > 6 && !this.extracting) {
+            this.autoSpin = false;
+            this.rotY += dx * 0.012;
+            this.rotX += dy * 0.012;
+            this.rotX = Math.max(-1.45, Math.min(1.55, this.rotX));
+          }
+        };
+
+        const onUp = (clientX, clientY) => {
+          if (!isDown) return;
+          isDown = false;
+          // Chỉ tính là chạm chọn khi khoảng cách kéo < 10px (không kích hoạt nhầm khi xoay)
+          if (movedDist < 10 && (this.mode === "b7" || this.mode === "b9")) {
+            const rect = targetEl.getBoundingClientRect();
+            const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+            const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+            App.handleSceneTap(nx, ny);
+          }
+        };
+
+        targetEl.addEventListener("pointerdown", (e) => {
+          onDown(e.clientX, e.clientY, e.target);
+        });
+        window.addEventListener("pointermove", (e) => {
+          onMove(e.clientX, e.clientY);
+        });
+        window.addEventListener("pointerup", (e) => {
+          onUp(e.clientX, e.clientY);
+        });
+      },
+
+      loop(now) {
+        const dt = Math.min((now - (this.lastTime || now)) / 1000, 0.05);
+        this.lastTime = now;
+        this.highlightPulse += dt * 3.5;
+
+        if (this.mode === "intro") {
+          this.rotY += dt * 0.25;
+        } else if (this.extracting) {
+          // Xoay êm về chính diện
+          this.rotX += (this.targetRotX - this.rotX) * Math.min(1, dt * 7);
+          this.rotY += (this.targetRotY - this.rotY) * Math.min(1, dt * 7);
+          // Di chuyển hình phẳng tách sang bên phải
+          if (this.extractedProgress < 1) {
+            this.extractedProgress = Math.min(1, this.extractedProgress + dt * 1.35);
+          }
+        } else if (this.autoSpin) {
+          this.rotY = -0.35 + Math.sin(now * 0.0012) * 0.28;
+        }
+
+        if (this.useWebGL && this.gl) {
+          this.renderWebGL();
+        } else {
+          this.renderFallback2D();
+        }
+
+        requestAnimationFrame((t) => this.loop(t));
+      },
+
+      renderWebGL() {
+        const gl = this.gl;
+        this.resize();
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        const rect = this.canvas.getBoundingClientRect();
+        const aspect = (rect.width && rect.height)
+          ? (rect.width / rect.height)
+          : ((this.canvas.width || 1) / (this.canvas.height || 1));
+        const proj = this.matPerspective(0.68, aspect, 0.1, 30.0);
+        let view = this.matIdentity();
+        view = this.matTranslate(view, 0, 0.15, -5.2);
+
+        gl.uniformMatrix4fv(this.uniforms.proj, false, new Float32Array(proj));
+        gl.uniformMatrix4fv(this.uniforms.view, false, new Float32Array(view));
+
+        if (this.mode === "intro") {
+          this.renderIntroDesk();
+        } else if (this.mode === "b7" || this.mode === "b9") {
+          this.renderSingleObjectScene();
+        }
+      },
+
+      // Màn hình mở đầu: Bàn học 3D với khay đồ vật nổi bật ở giữa
+      renderIntroDesk() {
+        let base = this.matIdentity();
+        base = this.matTranslate(base, 0, 0.35, 0.2);
+        base = this.matRotateX(base, 0.45);
+        base = this.matRotateY(base, this.rotY);
+
+        // Mặt bàn học gỗ ấm
+        this.drawMesh(this.meshes.desk, base, [0.76, 0.52, 0.28, 1.0]);
+
+        // Khay đồ vật màu xanh ngọc ở giữa bàn
+        let tray = this.matTranslate(base, 0, 0.18, 0);
+        this.drawMesh(this.meshes.tray, tray, [0.08, 0.65, 0.62, 1.0]);
+        this.drawMesh(this.meshes.trayRimH, this.matTranslate(tray, 0, 0.08, 1.05), [0.98, 0.75, 0.15, 1.0]);
+        this.drawMesh(this.meshes.trayRimH, this.matTranslate(tray, 0, 0.08, -1.05), [0.98, 0.75, 0.15, 1.0]);
+        this.drawMesh(this.meshes.trayRimV, this.matTranslate(tray, 1.7, 0.08, 0), [0.98, 0.75, 0.15, 1.0]);
+        this.drawMesh(this.meshes.trayRimV, this.matTranslate(tray, -1.7, 0.08, 0), [0.98, 0.75, 0.15, 1.0]);
+
+        // 4 đồ vật tiêu biểu đặt gọn trong khay
+        let mCake = this.matTranslate(tray, -0.95, 0.25, -0.45);
+        mCake = this.matRotateX(mCake, 0);
+        this.drawMesh(this.meshes.cakeBase, this.matTranslate(mCake, 0, 0, 0), [0.95, 0.65, 0.2, 0.5]);
+
+        // Dùng các khối tỷ lệ nhỏ gọn trên khay
+        let item1 = this.matTranslate(tray, -0.95, 0.24, -0.45);
+        this.drawMesh(this.meshes.trayRimH, item1, [0.98, 0.8, 0.22, 1.0]);
+
+        let item2 = this.matTranslate(tray, 0.9, 0.22, -0.45);
+        item2 = this.matRotateX(item2, Math.PI / 2);
+        this.drawMesh(this.meshes.coinInner, item2, [0.98, 0.76, 0.16, 1.0]);
+
+        let item3 = this.matTranslate(tray, -0.75, 0.45, 0.45);
+        this.drawMesh(this.meshes.signOuter, item3, [0.92, 0.25, 0.35, 1.0]);
+        this.drawMesh(this.meshes.signInner, item3, [1.0, 0.95, 0.85, 1.0]);
+
+        let item4 = this.matTranslate(tray, 0.85, 0.45, 0.45);
+        this.drawMesh(this.meshes.frameBack, item4, [0.22, 0.74, 0.97, 1.0]);
+      },
+
+      // Cảnh 1 vật mẫu ở giữa + hình phẳng tách sang bên phải
+      renderSingleObjectScene() {
+        const shiftLeft = this.extractedProgress * -1.15;
+        const glow = (this.mode === "b9" || this.extracting) ? (0.18 + Math.sin(this.highlightPulse) * 0.08) : 0.0;
+
+        // Bóng đổ mềm dưới vật mẫu
+        let shadowMat = this.matIdentity();
+        shadowMat = this.matTranslate(shadowMat, shiftLeft, -1.25, -0.2);
+        shadowMat = this.matRotateX(shadowMat, Math.PI / 2);
+        this.drawMesh(this.meshes.shadowDisc, shadowMat, [0.02, 0.06, 0.14, 0.42]);
+
+        let model = this.matIdentity();
+        model = this.matTranslate(model, shiftLeft, 0.0, 0);
+        model = this.matRotateX(model, this.rotX);
+        model = this.matRotateY(model, this.rotY);
+
+        const id = this.currentObjectId;
+        if (id === "cake") {
+          this.drawMesh(this.meshes.cakeBase, model, [0.85, 0.52, 0.18, 1.0]);
+          const topMat = this.matTranslate(model, 0, 0.34, 0);
+          this.drawMesh(this.meshes.cakeTop, topMat, [0.98, 0.82, 0.28, 1.0], this.extracting ? 0.25 : 0.03);
+        } else if (id === "coin") {
+          this.drawMesh(this.meshes.coinBody, model, [0.85, 0.62, 0.12, 1.0]);
+          this.drawMesh(this.meshes.coinInner, model, [0.99, 0.84, 0.24, 1.0], this.extracting ? 0.25 : 0.04);
+        } else if (id === "sign") {
+          const poleMat = this.matTranslate(model, 0, -0.95, -0.05);
+          poleMat[0] = 1; poleMat[5] = 0; poleMat[6] = 1; poleMat[9] = -1; poleMat[10] = 0;
+          this.drawMesh(this.meshes.signPole, poleMat, [0.75, 0.82, 0.9, 1.0]);
+          this.drawMesh(this.meshes.signOuter, model, [0.92, 0.22, 0.3, 1.0], this.extracting ? 0.22 : 0.02);
+          this.drawMesh(this.meshes.signInner, model, [1.0, 0.96, 0.82, 1.0], this.extracting ? 0.25 : 0.04);
+        } else if (id === "frame") {
+          this.drawMesh(this.meshes.frameBack, model, [0.22, 0.72, 0.95, 1.0]);
+          const fEm = this.extracting ? 0.28 : 0.04;
+          this.drawMesh(this.meshes.frameBarH, this.matTranslate(model, 0, 0.62, 0.04), [0.96, 0.65, 0.18, 1.0], fEm);
+          this.drawMesh(this.meshes.frameBarH, this.matTranslate(model, 0, -0.62, 0.04), [0.96, 0.65, 0.18, 1.0], fEm);
+          this.drawMesh(this.meshes.frameBarV, this.matTranslate(model, 1.02, 0, 0.04), [0.96, 0.65, 0.18, 1.0], fEm);
+          this.drawMesh(this.meshes.frameBarV, this.matTranslate(model, -1.02, 0, 0.04), [0.96, 0.65, 0.18, 1.0], fEm);
+        } else if (id === "board") {
+          this.drawMesh(this.meshes.boardBack, model, [0.08, 0.42, 0.24, 1.0], glow);
+          this.drawMesh(this.meshes.boardFrameH, this.matTranslate(model, 0, 0.66, 0.03), [0.78, 0.48, 0.2, 1.0]);
+          this.drawMesh(this.meshes.boardFrameH, this.matTranslate(model, 0, -0.66, 0.03), [0.78, 0.48, 0.2, 1.0]);
+          this.drawMesh(this.meshes.boardFrameV, this.matTranslate(model, 1.2, 0, 0.03), [0.78, 0.48, 0.2, 1.0]);
+          this.drawMesh(this.meshes.boardFrameV, this.matTranslate(model, -1.2, 0, 0.03), [0.78, 0.48, 0.2, 1.0]);
+        } else if (id === "wheel") {
+          this.drawMesh(this.meshes.wheelTire, model, [0.18, 0.22, 0.28, 1.0], glow);
+          this.drawMesh(this.meshes.wheelRim, model, [0.96, 0.76, 0.18, 1.0], glow * 0.8);
+        } else if (id === "eke") {
+          this.drawMesh(this.meshes.ekeBody, model, [0.98, 0.8, 0.18, 1.0], glow);
+        } else if (id === "stamp") {
+          this.drawMesh(this.meshes.stampBase, model, [0.96, 0.96, 0.98, 1.0], glow);
+          this.drawMesh(this.meshes.stampInner, model, [0.95, 0.35, 0.48, 1.0], glow * 0.7);
+        }
+
+        // Vẽ hình phẳng tách ra di chuyển sang bên phải (ở góc nhìn chính diện tuyệt đối)
+        if (this.extractedProgress > 0.02) {
+          const p = this.extractedProgress;
+          const ease = 1 - Math.pow(1 - p, 3);
+          let flatMat = this.matIdentity();
+          flatMat = this.matTranslate(flatMat, shiftLeft + ease * 2.35, 0, 0.35);
+
+          if (id === "cake") {
+            this.drawMesh(this.meshes.flatSquare, flatMat, [0.98, 0.82, 0.22, 1.0], 0.18);
+          } else if (id === "coin") {
+            this.drawMesh(this.meshes.flatCircle, flatMat, [0.98, 0.82, 0.22, 1.0], 0.18);
+          } else if (id === "sign") {
+            this.drawMesh(this.meshes.flatTriangle, flatMat, [0.98, 0.82, 0.22, 1.0], 0.18);
+          } else if (id === "frame") {
+            this.drawMesh(this.meshes.flatRect, flatMat, [0.18, 0.85, 0.76, 1.0], 0.18);
+          }
+        }
+      },
+
+      // Phương án dự phòng 2D sắc nét khi WebGL không khả dụng
+      renderFallback2D() {
+        const ctx = this.fallbackCanvas.getContext("2d");
+        const w = this.fallbackCanvas.width;
+        const h = this.fallbackCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(w / 2, h / 2 + 20);
+        const s = Math.min(w, h) / 480;
+        ctx.scale(s, s);
+
+        if (this.mode === "intro") {
+          ctx.fillStyle = "#b45309";
+          ctx.beginPath();
+          ctx.roundRect(-220, 40, 440, 90, 18);
+          ctx.fill();
+          ctx.fillStyle = "#0d9488";
+          ctx.beginPath();
+          ctx.roundRect(-160, 15, 320, 65, 14);
+          ctx.fill();
+        } else {
+          const shift = this.extractedProgress * -110;
+          ctx.save();
+          ctx.translate(shift, 0);
+          this.draw2DObject(ctx, this.currentObjectId);
+          ctx.restore();
+
+          if (this.extractedProgress > 0.05) {
+            ctx.save();
+            ctx.translate(shift + this.extractedProgress * 220, 0);
+            ctx.fillStyle = "#fbbf24";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 6;
+            if (this.currentObjectId === "cake") {
+              ctx.fillRect(-65, -65, 130, 130);
+              ctx.strokeRect(-65, -65, 130, 130);
+            } else if (this.currentObjectId === "coin") {
+              ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (this.currentObjectId === "sign") {
+              ctx.beginPath(); ctx.moveTo(0, -72); ctx.lineTo(72, 58); ctx.lineTo(-72, 58); ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (this.currentObjectId === "frame") {
+              ctx.fillStyle = "#2dd4bf";
+              ctx.fillRect(-85, -52, 170, 104);
+              ctx.strokeRect(-85, -52, 170, 104);
+            }
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      },
+
+      draw2DObject(ctx, id) {
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#fff";
+        if (id === "cake" || id === "stamp") {
+          ctx.fillStyle = id === "cake" ? "#f59e0b" : "#f43f5e";
+          ctx.fillRect(-75, -75, 150, 150);
+          ctx.strokeRect(-75, -75, 150, 150);
+        } else if (id === "coin" || id === "wheel") {
+          ctx.fillStyle = id === "coin" ? "#fbbf24" : "#334155";
+          ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (id === "sign" || id === "eke") {
+          ctx.fillStyle = id === "sign" ? "#ef4444" : "#facc15";
+          ctx.beginPath(); ctx.moveTo(0, -82); ctx.lineTo(82, 65); ctx.lineTo(-82, 65); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = id === "frame" ? "#0284c7" : "#15803d";
+          ctx.fillRect(-95, -58, 190, 116);
+          ctx.strokeRect(-95, -58, 190, 116);
+        }
+      }
+    };
+
+    /* ==========================================================================
+       7. BÀN GHÉP HÌNH TƯƠNG TÁC BÀI 8 (CHUẨN TỶ LỆ, KÉO THẢ + CHẠM CHỌN + XOAY 45°)
+       ========================================================================== */
+    const TangramBoard = {
+      canvas: null,
+      ctx: null,
+      active: false,
+      roundIdx: 0,
+      U: 100, // Kích thước chuẩn hình vuông cơ sở
+      pieces: [],
+      selectedId: null,
+      draggingId: null,
+      dragOffset: { x: 0, y: 0 },
+      lastValidPos: { x: 0, y: 0 },
+      showHint: false,
+      completed: false,
+      exploded: false,
+      boardCenter: { x: 0, y: 0 },
+      trayY: 0,
+      scale: 1,
+
+      init() {
+        this.canvas = document.getElementById("tangram-canvas");
+        this.ctx = this.canvas.getContext("2d");
+        this.bindEvents();
+        window.addEventListener("resize", () => {
+          if (this.active) this.resize();
+        });
+      },
+
+      resize() {
+        const wrap = document.getElementById("tangram-board-wrap");
+        const w = wrap.clientWidth || 700;
+        const h = wrap.clientHeight || 480;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.floor(w * dpr);
+        this.canvas.height = Math.floor(h * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.scale = Math.min(w / 680, h / 480, 1.15);
+        this.boardCenter = { x: w * 0.5, y: h * 0.37 };
+        this.trayY = h * 0.81;
+        this.render();
+      },
+
+      startRound(roundIdx) {
+        this.active = true;
+        this.roundIdx = roundIdx;
+        this.selectedId = null;
+        this.draggingId = null;
+        this.showHint = false;
+        this.completed = false;
+        this.exploded = false;
+
+        document.getElementById("tangram-board-wrap").classList.add("active");
+        this.resize();
+
+        const roundData = ModuleBai8.rounds[roundIdx];
+        const allDefs = {
+          sq: { id: "sq", type: "sq", label: "Hình vuông", color: "#fbbf24" },
+          tri1: { id: "tri1", type: "tri", label: "Tam giác 1", color: "#fb7185" },
+          tri2: { id: "tri2", type: "tri", label: "Tam giác 2", color: "#38bdf8" },
+          rect1: { id: "rect1", type: "rect", label: "Chữ nhật 1", color: "#34d399" },
+          rect2: { id: "rect2", type: "rect", label: "Chữ nhật 2", color: "#c084fc" }
+        };
+
+        const count = roundData.pieceIds.length;
+        const spacing = count === 2 ? 170 : 122;
+        const startX = -((count - 1) * spacing) / 2;
+
+        // Tọa độ lưu trong hệ quy chiếu chuẩn quanh boardCenter (0,0)
+        const trayLocalY = (this.trayY - this.boardCenter.y) / this.scale;
+
+        this.pieces = roundData.pieceIds.map((pid, idx) => {
+          const def = allDefs[pid];
+          // Xoay lệch ban đầu nhẹ để học sinh thực hành xoay
+          const initRot = pid === "tri2" ? 45 : (pid === "rect2" ? 90 : 0);
+          return {
+            ...def,
+            x: startX + idx * spacing,
+            y: trayLocalY,
+            homeX: startX + idx * spacing,
+            homeY: trayLocalY,
+            rot: initRot,
+            snappedTargetIdx: -1
+          };
+        });
+
+        this.render();
+      },
+
+      hide() {
+        this.active = false;
+        document.getElementById("tangram-board-wrap").classList.remove("active");
+      },
+
+      // Lấy đa giác đỉnh của miếng ghép ở tọa độ local quanh tâm miếng
+      getLocalVerts(type) {
+        const U = this.U;
+        if (type === "sq") {
+          return [[-U / 2, -U / 2], [U / 2, -U / 2], [U / 2, U / 2], [-U / 2, U / 2]];
+        }
+        if (type === "tri") {
+          return [[-U / 2, -U / 2], [U / 2, -U / 2], [-U / 2, U / 2]];
+        }
+        if (type === "rect") {
+          return [[-U / 2, -U / 4], [U / 2, -U / 4], [U / 2, U / 4], [-U / 2, U / 4]];
+        }
+        return [];
+      },
+
+      getWorldVerts(piece) {
+        const rad = (piece.rot * Math.PI) / 180;
+        const c = Math.cos(rad), s = Math.sin(rad);
+        return this.getLocalVerts(piece.type).map(([vx, vy]) => [
+          piece.x + vx * c - vy * s,
+          piece.y + vx * s + vy * c
+        ]);
+      },
+
+      // Kiểm tra góc hợp lệ cho từng loại hình (tính đối xứng quay)
+      isAngleEquivalent(type, rotA, rotB) {
+        const norm = (a) => ((a % 360) + 360) % 360;
+        const a = norm(rotA), b = norm(rotB);
+        if (type === "sq") return (a % 90) === (b % 90);
+        if (type === "rect") return (a % 180) === (b % 180);
+        return a === b;
+      },
+
+      // Kiểm tra hai đa giác lồi có chồng lấn diện tích thực sự hay không (SAT với co nhẹ 4px tránh chạm cạnh)
+      polygonsOverlap(polyA, polyB) {
+        const shrink = (poly) => {
+          const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
+          const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
+          return poly.map(([x, y]) => [cx + (x - cx) * 0.88, cy + (y - cy) * 0.88]);
+        };
+        const a = shrink(polyA), b = shrink(polyB);
+        const polys = [a, b];
+        for (let i = 0; i < polys.length; i++) {
+          const p = polys[i];
+          for (let j = 0; j < p.length; j++) {
+            const p1 = p[j];
+            const p2 = p[(j + 1) % p.length];
+            const nx = -(p2[1] - p1[1]);
+            const ny = p2[0] - p1[0];
+            let minA = Infinity, maxA = -Infinity;
+            for (const [x, y] of a) {
+              const proj = nx * x + ny * y;
+              if (proj < minA) minA = proj;
+              if (proj > maxA) maxA = proj;
+            }
+            let minB = Infinity, maxB = -Infinity;
+            for (const [x, y] of b) {
+              const proj = nx * x + ny * y;
+              if (proj < minB) minB = proj;
+              if (proj > maxB) maxB = proj;
+            }
+            if (maxA <= minB || maxB <= minA) return false;
+          }
+        }
+        return true;
+      },
+
+      pointInPoly(pt, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i][0], yi = poly[i][1];
+          const xj = poly[j][0], yj = poly[j][1];
+          const intersect = ((yi > pt[1]) !== (yj > pt[1])) &&
+            (pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      },
+
+      screenToLogical(clientX, clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        const sx = clientX - rect.left;
+        const sy = clientY - rect.top;
+        return {
+          x: (sx - this.boardCenter.x) / this.scale,
+          y: (sy - this.boardCenter.y) / this.scale
+        };
+      },
+
+      rotateSelected() {
+        if (!this.selectedId || this.completed) return;
+        const p = this.pieces.find(item => item.id === this.selectedId);
+        if (!p) return;
+        p.rot = (p.rot + 45) % 360;
+        p.snappedTargetIdx = -1;
+        SoundManager.playClick();
+        this.trySnapPiece(p, false);
+        this.render();
+      },
+
+      toggleHint() {
+        this.showHint = !this.showHint;
+        SoundManager.playClick();
+        this.render();
+      },
+
+      toggleExplode() {
+        if (!this.completed) return;
+        this.exploded = !this.exploded;
+        SoundManager.playClick();
+        const roundData = ModuleBai8.rounds[this.roundIdx];
+        this.pieces.forEach(p => {
+          if (p.snappedTargetIdx >= 0) {
+            const t = roundData.targets[p.snappedTargetIdx];
+            if (this.exploded) {
+              const dirX = Math.sign(t.x) || (p.id === "tri1" ? -1 : 1);
+              const dirY = Math.sign(t.y) || (p.id === "tri1" ? -1 : 1);
+              p.x = t.x + dirX * 16;
+              p.y = t.y + dirY * 14;
+            } else {
+              p.x = t.x;
+              p.y = t.y;
+            }
+          }
+        });
+        this.render();
+      },
+
+      // Thử khớp miếng vào vùng mẫu hợp lệ (cho phép 2 miếng bằng nhau đổi chỗ)
+      trySnapPiece(piece, revertOnInvalid = true) {
+        const roundData = ModuleBai8.rounds[this.roundIdx];
+        if (roundData.id === 3) {
+          // Lượt 3 ghép tự do: kiểm tra không chồng lấn lên miếng khác
+          const myPoly = this.getWorldVerts(piece);
+          const overlap = this.pieces.some(other => other.id !== piece.id && this.polygonsOverlap(myPoly, this.getWorldVerts(other)));
+          if (overlap && revertOnInvalid) {
+            piece.x = this.lastValidPos.x;
+            piece.y = this.lastValidPos.y;
+            App.showBai8Feedback("Các miếng không được xếp chồng lên nhau nhé!", true);
+          }
+          return;
+        }
+
+        // Tìm vị trí đích phù hợp cùng loại hình, gần vị trí thả, đúng góc và chưa bị chiếm
+        let bestIdx = -1;
+        let bestDist = 52; // ngưỡng hít 52 đơn vị
+
+        roundData.targets.forEach((t, idx) => {
+          if (t.type !== piece.type) return;
+          const occupied = this.pieces.some(other => other.id !== piece.id && other.snappedTargetIdx === idx);
+          if (occupied) return;
+          const d = Math.hypot(piece.x - t.x, piece.y - t.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+
+        if (bestIdx !== -1) {
+          const target = roundData.targets[bestIdx];
+          if (this.isAngleEquivalent(piece.type, piece.rot, target.rot)) {
+            piece.x = target.x;
+            piece.y = target.y;
+            piece.rot = target.rot;
+            piece.snappedTargetIdx = bestIdx;
+            SoundManager.playClick();
+            App.clearBai8Feedback();
+            this.checkRoundComplete();
+            return;
+          } else {
+            // Gần vị trí nhưng sai hướng xoay
+            if (revertOnInvalid) {
+              piece.x = this.lastValidPos.x;
+              piece.y = this.lastValidPos.y;
+            }
+            SoundManager.playHint();
+            App.showBai8Feedback(TeacherStore.getText("b8_hint_rotate"), true);
+            return;
+          }
+        }
+
+        // Nếu thả trong vùng bàn ghép nhưng không khớp vị trí nào
+        const inWorkArea = piece.y < 145;
+        if (inWorkArea && revertOnInvalid) {
+          piece.x = this.lastValidPos.x;
+          piece.y = this.lastValidPos.y;
+          SoundManager.playHint();
+          App.showBai8Feedback(TeacherStore.getText("b8_hint_rotate"), true);
+        } else {
+          piece.snappedTargetIdx = -1;
+        }
+      },
+
+      checkRoundComplete() {
+        const roundData = ModuleBai8.rounds[this.roundIdx];
+        if (roundData.id === 3) return;
+        const allSnapped = this.pieces.every(p => p.snappedTargetIdx !== -1);
+        if (allSnapped && !this.completed) {
+          this.completed = true;
+          this.selectedId = null;
+          SoundManager.playCorrect();
+          App.onBai8RoundComplete(roundData.id);
+        }
+      },
+
+      bindEvents() {
+        const getPos = (e) => {
+          return this.screenToLogical(e.clientX, e.clientY);
+        };
+
+        const handleStart = (e) => {
+          if (!this.active || this.completed) return;
+          e.preventDefault();
+          const pt = getPos(e);
+
+          // Kiểm tra chạm vào miếng ghép (từ trên xuống)
+          let hit = null;
+          for (let i = this.pieces.length - 1; i >= 0; i--) {
+            if (this.pointInPoly([pt.x, pt.y], this.getWorldVerts(this.pieces[i]))) {
+              hit = this.pieces[i];
+              break;
+            }
+          }
+
+          if (hit) {
+            this.selectedId = hit.id;
+            this.draggingId = hit.id;
+            this.dragOffset = { x: pt.x - hit.x, y: pt.y - hit.y };
+            this.lastValidPos = { x: hit.x, y: hit.y };
+            hit.snappedTargetIdx = -1;
+            // Đưa miếng được chọn lên lớp trên cùng
+            this.pieces = this.pieces.filter(p => p.id !== hit.id).concat(hit);
+            SoundManager.playClick();
+            App.updateBai8SelectionUI(hit);
+            this.render();
+          } else if (this.selectedId) {
+            // Hỗ trợ chạm chọn miếng rồi chạm vào vùng đặt trên bàn
+            const sel = this.pieces.find(p => p.id === this.selectedId);
+            if (sel && pt.y < 145) {
+              this.lastValidPos = { x: sel.x, y: sel.y };
+              sel.x = pt.x;
+              sel.y = pt.y;
+              this.trySnapPiece(sel, true);
+              this.render();
+            }
+          }
+        };
+
+        const handleMove = (e) => {
+          if (!this.active || !this.draggingId) return;
+          e.preventDefault();
+          const pt = getPos(e);
+          const p = this.pieces.find(item => item.id === this.draggingId);
+          if (p) {
+            p.x = pt.x - this.dragOffset.x;
+            p.y = pt.y - this.dragOffset.y;
+            this.render();
+          }
+        };
+
+        const handleEnd = () => {
+          if (!this.active || !this.draggingId) return;
+          const p = this.pieces.find(item => item.id === this.draggingId);
+          this.draggingId = null;
+          if (p) {
+            this.trySnapPiece(p, true);
+            this.render();
+          }
+        };
+
+        this.canvas.addEventListener("pointerdown", handleStart);
+        window.addEventListener("pointermove", handleMove);
+        window.addEventListener("pointerup", handleEnd);
+      },
+
+      render() {
+        if (!this.active) return;
+        const ctx = this.ctx;
+        const w = this.canvas.clientWidth;
+        const h = this.canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(this.boardCenter.x, this.boardCenter.y);
+        ctx.scale(this.scale, this.scale);
+
+        const roundData = ModuleBai8.rounds[this.roundIdx];
+
+        // Vẽ khay chứa miếng bìa phía dưới
+        const trayLocalY = (this.trayY - this.boardCenter.y) / this.scale;
+        ctx.fillStyle = "rgba(7, 22, 12, 0.65)";
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-310, trayLocalY - 58, 620, 116, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Vẽ khung mẫu đích (Lượt 1 và Lượt 2)
+        if (roundData.id === 1 || roundData.id === 2) {
+          // Bóng đổ nền hình mẫu
+          roundData.outlinePolys.forEach(poly => {
+            ctx.beginPath();
+            poly.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+            ctx.closePath();
+            ctx.fillStyle = this.completed ? "rgba(251, 191, 36, 0.16)" : "rgba(255, 255, 255, 0.08)";
+            ctx.fill();
+            ctx.lineWidth = this.completed ? 5 : 3;
+            ctx.strokeStyle = this.completed ? "#fbbf24" : "rgba(255, 255, 255, 0.65)";
+            ctx.setLineDash(this.completed ? [] : [8, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+        } else {
+          // Lượt 3: Vùng sáng tạo tự do
+          ctx.strokeStyle = "rgba(45, 212, 191, 0.35)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 8]);
+          ctx.beginPath();
+          ctx.roundRect(-270, -155, 540, 270, 20);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.font = "700 16px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText("Vùng sáng tạo tự do của em", 0, -130);
+        }
+
+        // Vẽ từng miếng ghép
+        this.pieces.forEach(p => {
+          const verts = this.getWorldVerts(p);
+          const isSel = p.id === this.selectedId;
+
+          ctx.save();
+          ctx.beginPath();
+          verts.forEach(([vx, vy], i) => i === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy));
+          ctx.closePath();
+
+          ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+          ctx.shadowBlur = isSel ? 16 : 8;
+          ctx.shadowOffsetY = isSel ? 6 : 3;
+
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.lineWidth = isSel ? 4.5 : 2.5;
+          ctx.strokeStyle = isSel ? "#ffffff" : "rgba(15, 23, 42, 0.55)";
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+    };
+
+    /* ==========================================================================
+       8. BỘ ĐIỀU KHIỂN TRẠNG THÁI ỨNG DỤNG CHÍNH (APP CONTROLLER)
+       ========================================================================== */
+    const App = {
+      currentLesson: null, // null | 7 | 8 | 9
+      currentPromptKey: "intro_welcome",
+
+      // Theo dõi tiến độ học tập để đánh giá & khen thưởng cuối mô phỏng
+      progress: {
+        b7Discovered: new Set(),
+        b7QuizSolved: new Set(),
+        b7FindSolved: new Set(),
+        b8RoundsDone: new Set(),
+        b9Round1Solved: new Set(),
+        b9Round2Solved: false,
+        b9ApplyDone: false
+      },
+
+      // Trạng thái Bài 7
+      b7Stage: "discover", // "discover" | "find"
+      b7ObjIdx: 0,
+      b7Extracted: false,
+      b7QuizSolved: false,
+      b7FindIdx: 0,
+      b7SelectedCards: new Set(),
+
+      // Trạng thái Bài 8
+      b8RoundIdx: 0,
+      b8CustomName: "",
+
+      // Trạng thái Bài 9
+      b9Stage: "round1", // "round1" | "round2" | "apply" | "summary"
+      b9ItemIdx: 0,
+      b9Solved: false,
+      b9PatternHintStep: -1,
+
+      async init() {
+        await TeacherStore.init();
+        Scene3D.init();
+        TangramBoard.init();
+        this.bindGlobalButtons();
+        this.bindKeyboardShortcuts();
+      },
+
+      setPrompt(key, customSub = "") {
+        this.currentPromptKey = key;
+        const text = TeacherStore.getText(key);
+        document.getElementById("instruction-text").textContent = text;
+        document.getElementById("instruction-sub").textContent = customSub;
+        SoundManager.playPromptAudio(key);
+      },
+
+      goIntro() {
+        this.currentLesson = null;
+        TangramBoard.hide();
+        Scene3D.mode = "intro";
+        document.getElementById("screen-intro").classList.remove("hidden");
+        document.getElementById("screen-menu").classList.add("hidden");
+        document.getElementById("instruction-banner").style.display = "none";
+        document.getElementById("side-panel").classList.add("hidden");
+        document.getElementById("btn-home").style.display = "none";
+      },
+
+      goMenu() {
+        this.currentLesson = null;
+        TangramBoard.hide();
+        Scene3D.mode = "intro";
+        document.getElementById("screen-intro").classList.add("hidden");
+        document.getElementById("screen-menu").classList.remove("hidden");
+        document.getElementById("instruction-banner").style.display = "none";
+        document.getElementById("side-panel").classList.add("hidden");
+        document.getElementById("btn-home").style.display = "inline-flex";
+        this.currentPromptKey = "menu_select";
+        SoundManager.playPromptAudio("menu_select");
+      },
+
+      startLesson(lessonNum) {
+        SoundManager.playClick();
+        this.currentLesson = Number(lessonNum);
+        document.getElementById("screen-intro").classList.add("hidden");
+        document.getElementById("screen-menu").classList.add("hidden");
+        document.getElementById("instruction-banner").style.display = "flex";
+        document.getElementById("side-panel").classList.remove("hidden");
+        document.getElementById("btn-home").style.display = "inline-flex";
+
+        if (this.currentLesson === 7) {
+          this.initBai7();
+        } else if (this.currentLesson === 8) {
+          this.initBai8();
+        } else if (this.currentLesson === 9) {
+          this.initBai9();
+        }
+      },
+
+      /* -------------------- LOGIC BÀI 7 -------------------- */
+      initBai7() {
+        TangramBoard.hide();
+        this.b7Stage = "discover";
+        this.b7ObjIdx = 0;
+        this.loadBai7Object(0);
+      },
+
+      loadBai7Object(idx) {
+        this.b7Stage = "discover";
+        this.b7ObjIdx = idx;
+        this.b7Extracted = false;
+        this.b7QuizSolved = false;
+
+        const obj = ModuleBai7.objects[idx];
+        Scene3D.setObject(obj.id, "b7");
+        this.setPrompt(obj.promptKey, "Kéo nhẹ để xoay vật 3D · Chạm vào vùng được yêu cầu để tách hình.");
+        this.renderBai7DiscoverPanel();
+      },
+
+      // Xử lý chạm trên vật 3D trong Bài 7
+      handleSceneTap(nx, ny) {
+        if (this.currentLesson !== 7 || this.b7Stage !== "discover" || this.b7Extracted) return;
+        const obj = ModuleBai7.objects[this.b7ObjIdx];
+
+        // Kiểm tra vùng chạm trung tâm trên đồ vật (|nx| < 0.48, |ny| < 0.48)
+        // Nếu chạm ra rìa ngoài xa hoặc góc không đúng mặt trước/trên -> nhắc ngắn
+        const dist = Math.hypot(nx, ny);
+        let isCorrectRegion = dist < 0.46;
+
+        // Với miếng bánh vuông, mặt trên hướng lên (+Y) khi rotX > 0.25
+        if (obj.id === "cake" && Scene3D.rotX < 0.15) {
+          isCorrectRegion = false;
+        }
+
+        if (isCorrectRegion) {
+          this.b7Extracted = true;
+          this.progress.b7Discovered.add(this.b7ObjIdx);
+          Scene3D.triggerExtract();
+          SoundManager.playReveal();
+          this.setPrompt(obj.revealKey, "Quan sát hình phẳng vừa tách ra và trả lời câu hỏi bên phải.");
+          this.renderBai7DiscoverPanel();
+        } else {
+          SoundManager.playHint();
+          this.setPrompt(obj.wrongKey, "Giữ nguyên cảnh: hãy chạm đúng vào mặt được yêu cầu nhé!");
+        }
+      },
+
+      renderBai7DiscoverPanel() {
+        const obj = ModuleBai7.objects[this.b7ObjIdx];
+        const side = document.getElementById("side-content");
+
+        let html = `
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Bài 7 · Khám phá (${this.b7ObjIdx + 1}/4)</span>
+              <span>${obj.name}</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              ${ModuleBai7.objects.map((o, i) => `
+                <button class="btn btn-sm ${i === this.b7ObjIdx ? 'btn-gold' : 'btn-ghost'}" style="flex:1;" onclick="App.loadBai7Object(${i})">${i + 1}</button>
+              `).join("")}
+            </div>
+        `;
+
+        if (!this.b7Extracted) {
+          html += `
+            <div style="text-align:center; padding:16px 8px; color:var(--text-muted);">
+              <div style="font-size:2rem; margin-bottom:6px;">👆</div>
+              <div>Em hãy xoay nhẹ để ngắm <strong>${obj.name.toLowerCase()}</strong>, sau đó chạm trực tiếp vào mặt được yêu cầu!</div>
+            </div>
+          </div>`;
+          side.innerHTML = html;
+          return;
+        }
+
+        // Sau khi chạm đúng: hiện tên hình chữ lớn + câu hỏi nhận biết + nút Xem lại / Tiếp theo
+        html += `
+            <div class="shape-reveal-box">
+              <div style="font-size:0.88rem; color:var(--text-muted);">Dạng hình phẳng tách được:</div>
+              <div class="shape-reveal-name">${obj.shapeName}</div>
+              <div class="shape-reveal-desc">${TeacherStore.getText(obj.revealKey)}</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title"><span>Câu hỏi nhận biết</span></div>
+            <div style="font-weight:700; margin-bottom:6px;">${TeacherStore.getText(obj.quizKey)}</div>
+            <div class="options-grid" id="b7-quiz-options">
+              ${obj.options.map((opt, i) => `
+                <button class="option-card" data-idx="${i}" onclick="App.answerBai7Quiz(${i})">
+                  ${renderShapeSVG(opt.shape, opt.color, 54, opt.rot)}
+                  <span>${opt.label}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div id="b7-quiz-fb" class="feedback-box" style="margin-top:10px;"></div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:space-between;">
+            <button class="btn btn-ghost" style="flex:1;" onclick="Scene3D.replayExtract(); SoundManager.playReveal();">↺ Xem lại</button>
+            <button class="btn btn-teal" style="flex:1;" onclick="App.nextBai7Step()">
+              ${this.b7ObjIdx < 3 ? "Tiếp theo ➔" : "Luyện tập: Tìm đúng hình ➔"}
+            </button>
+          </div>
+        `;
+        side.innerHTML = html;
+      },
+
+      answerBai7Quiz(optIdx) {
+        const obj = ModuleBai7.objects[this.b7ObjIdx];
+        const opt = obj.options[optIdx];
+        const cards = document.querySelectorAll("#b7-quiz-options .option-card");
+        const fb = document.getElementById("b7-quiz-fb");
+
+        cards.forEach(c => c.classList.remove("selected", "correct", "wrong"));
+        if (opt.correct) {
+          this.b7QuizSolved = true;
+          this.progress.b7QuizSolved.add(this.b7ObjIdx);
+          cards[optIdx].classList.add("correct");
+          fb.className = "feedback-box show ok";
+          fb.textContent = `🎉 Hoan hô! Đúng là ${opt.label.toLowerCase()} rồi!`;
+          SoundManager.playCorrect();
+        } else {
+          cards[optIdx].classList.add("wrong");
+          fb.className = "feedback-box show hint";
+          fb.textContent = `Chưa đúng rồi! Em hãy nhìn hình vừa tách ra ở bên trái và chọn lại nhé.`;
+          SoundManager.playHint();
+        }
+      },
+
+      nextBai7Step() {
+        SoundManager.playClick();
+        if (this.b7ObjIdx < ModuleBai7.objects.length - 1) {
+          this.loadBai7Object(this.b7ObjIdx + 1);
+        } else {
+          this.loadBai7FindRound(0);
+        }
+      },
+
+      // Màn "Tìm đúng hình" (nhiều lựa chọn)
+      loadBai7FindRound(rIdx) {
+        this.b7Stage = "find";
+        this.b7FindIdx = rIdx;
+        this.b7SelectedCards = new Set();
+        const round = ModuleBai7.findRounds[rIdx];
+        this.setPrompt("b7_find_all", "Có thể chọn nhiều thẻ hình rồi bấm nút Kiểm tra.");
+
+        const side = document.getElementById("side-content");
+        side.innerHTML = `
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Tìm đúng hình (${rIdx + 1}/${ModuleBai7.findRounds.length})</span>
+              <button class="btn btn-ghost btn-sm" onclick="App.loadBai7Object(0)">↺ Xem lại 4 vật</button>
+            </div>
+            <div style="font-weight:800; font-size:1.05rem; color:var(--accent-gold); margin-bottom:8px;">
+              ${round.question}
+            </div>
+            <div class="options-grid" id="b7-find-grid">
+              ${round.cards.map(c => `
+                <button class="option-card" id="find-card-${c.id}" onclick="App.toggleFindCard(${c.id})">
+                  ${renderShapeSVG(c.shape, c.color, c.size, c.rot)}
+                  <span style="font-size:0.82rem; color:var(--text-muted);">Thẻ ${c.id}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div id="b7-find-fb" class="feedback-box" style="margin-top:10px;"></div>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button class="btn btn-gold" style="flex:1;" onclick="App.checkBai7Find()">✔ Kiểm tra</button>
+              ${rIdx < ModuleBai7.findRounds.length - 1
+                ? `<button class="btn btn-teal" onclick="App.loadBai7FindRound(${rIdx + 1})">Lượt sau ➔</button>`
+                : `<button class="btn btn-teal" onclick="App.startLesson(8)">Sang Bài 8 ➔</button>`
+              }
+            </div>
+          </div>
+        `;
+      },
+
+      toggleFindCard(cardId) {
+        SoundManager.playClick();
+        const el = document.getElementById(`find-card-${cardId}`);
+        if (this.b7SelectedCards.has(cardId)) {
+          this.b7SelectedCards.delete(cardId);
+          el.classList.remove("selected");
+        } else {
+          this.b7SelectedCards.add(cardId);
+          el.classList.add("selected");
+        }
+      },
+
+      checkBai7Find() {
+        const round = ModuleBai7.findRounds[this.b7FindIdx];
+        const targets = round.cards.filter(c => c.isTarget).map(c => c.id);
+        const picked = Array.from(this.b7SelectedCards);
+        const fb = document.getElementById("b7-find-fb");
+
+        round.cards.forEach(c => {
+          const el = document.getElementById(`find-card-${c.id}`);
+          el.classList.remove("correct", "wrong");
+        });
+
+        const isExact = picked.length === targets.length && targets.every(id => this.b7SelectedCards.has(id));
+        if (isExact) {
+          this.progress.b7FindSolved.add(this.b7FindIdx);
+          targets.forEach(id => document.getElementById(`find-card-${id}`).classList.add("correct"));
+          fb.className = "feedback-box show ok";
+          fb.textContent = "🎉 Tuyệt vời! Em đã tìm đúng tất cả các hình cho dù màu sắc, kích cỡ và hướng đặt khác nhau!";
+          SoundManager.playCorrect();
+        } else {
+          picked.forEach(id => {
+            const card = round.cards.find(c => c.id === id);
+            document.getElementById(`find-card-${id}`).classList.add(card.isTarget ? "correct" : "wrong");
+          });
+          fb.className = "feedback-box show hint";
+          fb.textContent = `Chưa đủ hoặc có thẻ chưa đúng. Gợi ý: Có tất cả ${targets.length} hình đúng, em hãy quan sát kỹ hình dáng nhé!`;
+          SoundManager.playHint();
+        }
+      },
+
+      /* -------------------- LOGIC BÀI 8 -------------------- */
+      initBai8() {
+        this.loadBai8Round(0);
+      },
+
+      loadBai8Round(rIdx) {
+        this.b8RoundIdx = rIdx;
+        this.b8CustomName = "";
+        const round = ModuleBai8.rounds[rIdx];
+        this.setPrompt(round.promptKey, "Kéo thả miếng bìa hoặc chạm chọn miếng rồi chạm vào vị trí đặt.");
+        TangramBoard.startRound(rIdx);
+        this.renderBai8Panel();
+      },
+
+      renderBai8Panel() {
+        const round = ModuleBai8.rounds[this.b8RoundIdx];
+        const side = document.getElementById("side-content");
+        const selPiece = TangramBoard.pieces.find(p => p.id === TangramBoard.selectedId);
+
+        let html = `
+          <div class="panel-card">
+            <div class="panel-title"><span>Bài 8 · Thực hành lắp ghép</span></div>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              ${ModuleBai8.rounds.map((r, i) => `
+                <button class="btn btn-sm ${i === this.b8RoundIdx ? 'btn-gold' : 'btn-ghost'}" style="flex:1;" onclick="App.loadBai8Round(${i})">Lượt ${i + 1}</button>
+              `).join("")}
+            </div>
+            <div style="font-weight:800; font-size:1.05rem; color:var(--accent-gold); margin-bottom:6px;">${round.title}</div>
+            <div style="font-size:0.92rem; color:var(--text-muted); line-height:1.45;">
+              ${round.id === 1 ? "Dùng 2 miếng tam giác vuông cân ghép khít thành hình vuông." :
+                round.id === 2 ? "Dùng 2 tam giác ghép khít làm mái nhà, hình vuông làm thân và 2 hình chữ nhật xếp cạnh nhau làm bệ nhà." :
+                "Sáng tạo hình con vật, chiếc thuyền, cây thông... từ 5 miếng bìa rồi đặt tên cho sản phẩm của em!"}
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title"><span>Điều khiển miếng ghép</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${selPiece ? `<button id="btn-b8-rotate" class="btn btn-gold" style="flex:1;" onclick="TangramBoard.rotateSelected()">↻ Xoay 45° (${selPiece.label})</button>` : `<div style="font-size:0.88rem; color:var(--text-muted); width:100%;">💡 Chạm vào một miếng bìa trên bàn để hiện nút <strong>Xoay</strong>.</div>`}
+              ${TangramBoard.completed ? `<button class="btn btn-teal btn-sm" onclick="TangramBoard.toggleExplode()">${TangramBoard.exploded ? "🧲 Ghép lại khít" : "↔ Tách miếng để đếm"}</button>` : ""}
+              <button class="btn btn-coral btn-sm" onclick="App.loadBai8Round(${this.b8RoundIdx})">↺ Làm lại</button>
+            </div>
+            <div id="b8-fb" class="feedback-box" style="margin-top:10px;"></div>
+          </div>
+        `;
+
+        if (round.id === 3) {
+          html += `
+            <div class="panel-card">
+              <div class="panel-title"><span>Đặt tên sản phẩm của em</span></div>
+              <input id="b8-name-input" type="text" placeholder="Ví dụ: Con thuyền, Tên lửa, Con cá..." value="${this.b8CustomName}"
+                style="width:100%; padding:10px; border-radius:12px; border:2px solid var(--accent-teal); background:#08172e; color:#fff; font-size:1rem; margin-bottom:8px;" />
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-teal" style="flex:1;" onclick="App.submitBai8Creative()">✨ Giới thiệu hình của em</button>
+                <button class="btn btn-gold" onclick="App.startLesson(9)">Sang Bài 9 ➔</button>
+              </div>
+            </div>
+          `;
+        } else if (TangramBoard.completed) {
+          html += `
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-teal" style="flex:1;" onclick="App.loadBai8Round(${this.b8RoundIdx + 1})">Sang Lượt ${this.b8RoundIdx + 2} ➔</button>
+            </div>
+          `;
+        }
+
+        side.innerHTML = html;
+      },
+
+      updateBai8SelectionUI() {
+        this.renderBai8Panel();
+      },
+
+      showBai8Feedback(msg, isHint) {
+        const fb = document.getElementById("b8-fb");
+        if (!fb) return;
+        fb.className = `feedback-box show ${isHint ? "hint" : "ok"}`;
+        fb.textContent = msg;
+      },
+
+      clearBai8Feedback() {
+        const fb = document.getElementById("b8-fb");
+        if (fb) fb.className = "feedback-box";
+      },
+
+      onBai8RoundComplete(roundId) {
+        this.progress.b8RoundsDone.add(roundId);
+        this.renderBai8Panel();
+        const msg = roundId === 1
+          ? "🎉 Xuất sắc! Hai miếng tam giác vuông cân đã ghép kín thành một hình vuông. Em có thể bấm 'Tách miếng để đếm' nhé!"
+          : "🎉 Tuyệt vời! Ngôi nhà với mái tam giác ghép kín đã hoàn thành từ đúng 5 miếng bìa!";
+        this.showBai8Feedback(msg, false);
+      },
+
+      submitBai8Creative() {
+        const inp = document.getElementById("b8-name-input");
+        const val = (inp?.value || "").trim() || "Tác phẩm sáng tạo";
+        this.b8CustomName = val;
+        this.progress.b8RoundsDone.add(3);
+        SoundManager.playCorrect();
+        this.showBai8Feedback(`🌟 Tuyệt quá! Em đã ghép xong "${val}" từ 5 miếng bìa hình học!`, false);
+      },
+
+      /* -------------------- LOGIC BÀI 9 -------------------- */
+      initBai9() {
+        TangramBoard.hide();
+        this.loadBai9Round1(0);
+      },
+
+      loadBai9Round1(idx) {
+        this.b9Stage = "round1";
+        this.b9ItemIdx = idx;
+        this.b9Solved = false;
+        const item = ModuleBai9.items[idx];
+        Scene3D.setObject(item.id, "b9");
+        this.setPrompt("b9_round_1", "Quan sát phần được tô sáng trên vật mẫu và chọn tên hình phẳng.");
+        this.renderBai9Panel();
+      },
+
+      loadBai9Round2() {
+        this.b9Stage = "round2";
+        this.b9Solved = false;
+        this.b9PatternHintStep = -1;
+        this.setPrompt("b9_round_2", "Tìm quy luật lặp lại của dãy hình cùng màu bên phải.");
+        this.renderBai9Panel();
+      },
+
+      loadBai9Apply() {
+        this.b9Stage = "apply";
+        Scene3D.setObject("board", "b9");
+        this.setPrompt("b9_apply", "Hoạt động liên hệ thực tế ngay tại lớp học.");
+        this.renderBai9Panel();
+      },
+
+      loadBai9Summary() {
+        this.b9Stage = "summary";
+        Scene3D.mode = "intro";
+        SoundManager.playCorrect();
+        document.getElementById("instruction-text").textContent = "Chúc mừng em đã hoàn thành hành trình khám phá Từ đồ vật đến hình phẳng!";
+        document.getElementById("instruction-sub").textContent = "Xem bảng đánh giá kết quả học tập và lời khen ngợi bên phải.";
+        this.renderBai9Panel();
+      },
+
+      renderBai9Panel() {
+        const side = document.getElementById("side-content");
+
+        if (this.b9Stage === "round1") {
+          const item = ModuleBai9.items[this.b9ItemIdx];
+          side.innerHTML = `
+            <div class="panel-card">
+              <div class="panel-title">
+                <span>Lượt 1 · Tìm hình quanh em (${this.b9ItemIdx + 1}/4)</span>
+              </div>
+              <div style="font-weight:800; font-size:1.1rem; color:var(--accent-gold); margin-bottom:8px;">
+                ${item.name} có dạng hình gì?
+              </div>
+              <div class="options-grid" id="b9-r1-opts">
+                ${item.options.map((opt, i) => `
+                  <button class="option-card" onclick="App.answerBai9R1(${i})">
+                    ${renderShapeSVG(opt.shape, opt.color, 54, 0)}
+                    <span>${opt.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div id="b9-r1-fb" class="feedback-box" style="margin-top:10px;"></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              ${this.b9ItemIdx < 3
+                ? `<button class="btn btn-teal" style="flex:1;" onclick="App.loadBai9Round1(${this.b9ItemIdx + 1})">Đồ vật tiếp theo ➔</button>`
+                : `<button class="btn btn-gold" style="flex:1;" onclick="App.loadBai9Round2()">Sang Lượt 2: Dãy lặp ➔</button>`
+              }
+            </div>
+          `;
+        } else if (this.b9Stage === "round2") {
+          const pat = ModuleBai9.pattern;
+          side.innerHTML = `
+            <div class="panel-card">
+              <div class="panel-title"><span>Lượt 2 · Hình nào còn thiếu?</span></div>
+              <div style="font-weight:700; margin-bottom:6px;">Quan sát thứ tự các hình cùng màu dưới đây:</div>
+              <div class="pattern-strip" id="pattern-strip">
+                ${pat.sequence.map((s, idx) => `
+                  <div class="pattern-slot" id="pat-slot-${idx}">
+                    ${renderShapeSVG(s, pat.color, 40, 0)}
+                  </div>
+                `).join("")}
+                <div class="pattern-slot missing" id="pat-slot-missing">?</div>
+              </div>
+              <div style="margin-top:8px;">
+                <button class="btn btn-ghost btn-sm" onclick="App.animatePatternHint()">💡 Gợi ý nhóm 3 hình lặp lại</button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-title"><span>Chọn hình đặt vào dấu ?</span></div>
+              <div class="options-grid" id="b9-r2-opts">
+                ${pat.options.map((opt, i) => `
+                  <button class="option-card" onclick="App.answerBai9R2(${i})">
+                    ${renderShapeSVG(opt.shape, opt.color, 50, 0)}
+                    <span>${opt.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div id="b9-r2-fb" class="feedback-box" style="margin-top:10px;"></div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-ghost" onclick="App.loadBai9Round1(0)">↺ Lượt 1</button>
+              <button class="btn btn-teal" style="flex:1;" onclick="App.loadBai9Apply()">Nhiệm vụ vận dụng ➔</button>
+            </div>
+          `;
+        } else if (this.b9Stage === "apply") {
+          // Nhiệm vụ vận dụng cuối bài
+          side.innerHTML = `
+            <div class="panel-card">
+              <div class="panel-title"><span>🌟 Vận dụng thực tế</span></div>
+              <div class="shape-reveal-box" style="margin:10px 0;">
+                <div style="font-size:2.4rem; margin-bottom:6px;">🏫 📐 📖</div>
+                <div class="shape-reveal-desc" style="font-size:1.12rem;">
+                  "${TeacherStore.getText("b9_apply")}"
+                </div>
+              </div>
+              <p style="color:var(--text-muted); font-size:0.94rem;">
+                Gợi ý: Các em có thể quan sát mặt bàn học, quyển sách Toán 1, khung cửa sổ hoặc bảng lớp nhé!
+              </p>
+              <div style="display:flex; gap:10px; margin-top:12px;">
+                <button class="btn btn-gold" style="flex:1;" onclick="SoundManager.playCorrect(); App.showApplyDone();">✔ Em đã tìm thấy!</button>
+                <button class="btn btn-teal" onclick="App.loadBai9Summary()">🏆 Xem kết quả</button>
+              </div>
+              <div id="b9-apply-fb" class="feedback-box" style="margin-top:10px;"></div>
+            </div>
+          `;
+        } else {
+          // Màn đánh giá kết quả học tập, khen thưởng & động viên cuối mô phỏng
+          const b7Score = this.progress.b7Discovered.size + this.progress.b7QuizSolved.size + this.progress.b7FindSolved.size; // tối đa 4 + 4 + 3 = 11
+          const b8Score = this.progress.b8RoundsDone.size; // tối đa 3
+          const b9Score = this.progress.b9Round1Solved.size + (this.progress.b9Round2Solved ? 1 : 0) + (this.progress.b9ApplyDone ? 1 : 0); // tối đa 4 + 1 + 1 = 6
+          const totalDone = b7Score + b8Score + b9Score;
+          const totalMax = 20;
+          const ratio = totalDone / totalMax;
+
+          let starCount = 3;
+          let awardTitle = "HUY CHƯƠNG NHÀ TOÁN HỌC NHÍ TÀI NĂNG";
+          let praiseText = "Xuất sắc! Em đã nhận biết chính xác hình vuông, hình tròn, hình tam giác, hình chữ nhật, lắp ghép ngôi nhà thật khéo léo và vận dụng rất tốt vào thực tế!";
+
+          if (ratio >= 0.8) {
+            starCount = 5;
+            awardTitle = "BẢNG VÀNG KHEN THƯỞNG · SIÊU SAO HÌNH HỌC";
+            praiseText = "Chúc mừng em đạt thành tích xuất sắc! Em nắm vững cả 4 hình phẳng, ghép hình chuẩn xác và tư duy quy luật rất nhanh nhạy. Thầy cô rất tự hào về em!";
+          } else if (ratio >= 0.45) {
+            starCount = 4;
+            awardTitle = "BẰNG KHEN · NHÀ KHÁM PHÁ CHĂM CHỈ";
+            praiseText = "Em làm rất tốt! Em đã tích cực khám phá các đồ vật và thực hành lắp ghép hình. Hãy thử chinh phục nốt các thử thách còn lại để nhận trọn 5 ngôi sao nhé!";
+          } else {
+            starCount = 3;
+            awardTitle = "PHIẾU KHEN · BÉ HAM HỌC HỎI";
+            praiseText = "Hoan hô tinh thần ham học hỏi của em! Em đã bắt đầu làm quen với các hình phẳng quanh mình. Hãy quay lại các bài thực hành để rèn luyện thêm và giành thật nhiều sao nhé!";
+          }
+
+          const starsVisual = "⭐".repeat(starCount) + "☆".repeat(5 - starCount);
+
+          side.innerHTML = `
+            <div class="eval-card">
+              <div style="font-size:2.4rem;">🏆🎖️🎉</div>
+              <div class="eval-badge-title">${awardTitle}</div>
+              <div class="eval-stars" aria-label="Đánh giá ${starCount} trên 5 sao">${starsVisual}</div>
+              <div style="font-size:0.9rem; color:var(--accent-teal-light); font-weight:700;">
+                Hoàn thành: ${totalDone}/${totalMax} hoạt động khám phá &amp; luyện tập
+              </div>
+
+              <div class="eval-list">
+                <div class="eval-row">
+                  <span>🟨 <strong>Bài 7:</strong> Khám phá &amp; nhận biết 4 hình</span>
+                  <span style="color:var(--accent-gold); font-weight:800;">${b7Score}/11</span>
+                </div>
+                <div class="eval-row">
+                  <span>🏠 <strong>Bài 8:</strong> Lắp ghép hình vuông &amp; ngôi nhà</span>
+                  <span style="color:var(--accent-gold); font-weight:800;">${b8Score}/3</span>
+                </div>
+                <div class="eval-row">
+                  <span>🔍 <strong>Bài 9:</strong> Luyện tập &amp; vận dụng thực tế</span>
+                  <span style="color:var(--accent-gold); font-weight:800;">${b9Score}/6</span>
+                </div>
+              </div>
+
+              <div class="eval-encourage">
+                🌟 ${praiseText}
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:12px;">
+                <button class="btn btn-gold" style="flex:1;" onclick="SoundManager.playCorrect();">👏 Nhận phần thưởng</button>
+                <button class="btn btn-teal" style="flex:1;" onclick="App.goMenu()">🏠 Luyện tập thêm</button>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      answerBai9R1(optIdx) {
+        const item = ModuleBai9.items[this.b9ItemIdx];
+        const chosen = item.options[optIdx];
+        const cards = document.querySelectorAll("#b9-r1-opts .option-card");
+        const fb = document.getElementById("b9-r1-fb");
+
+        cards.forEach(c => c.classList.remove("correct", "wrong"));
+        if (chosen.shape === item.shapeId) {
+          this.progress.b9Round1Solved.add(this.b9ItemIdx);
+          cards[optIdx].classList.add("correct");
+          Scene3D.triggerExtract();
+          fb.className = "feedback-box show ok";
+          fb.textContent = `🎉 Chính xác! ${item.desc}`;
+          SoundManager.playCorrect();
+        } else {
+          cards[optIdx].classList.add("wrong");
+          fb.className = "feedback-box show hint";
+          fb.textContent = `Chưa đúng rồi! Em hãy đếm số cạnh hoặc nhìn đường viền đang phát sáng trên ${item.name.toLowerCase()} và thử lại nhé.`;
+          SoundManager.playHint();
+        }
+      },
+
+      animatePatternHint() {
+        SoundManager.playClick();
+        const slots = [0, 1, 2, 3, 4, 5].map(i => document.getElementById(`pat-slot-${i}`));
+        slots.forEach(s => s && s.classList.remove("group-highlight"));
+
+        // Lần lượt làm sáng nhóm 3 hình đầu (0,1,2) rồi nhóm 3 hình sau (3,4,5)
+        [0, 1, 2].forEach(i => slots[i] && slots[i].classList.add("group-highlight"));
+        setTimeout(() => {
+          slots.forEach(s => s && s.classList.remove("group-highlight"));
+          [3, 4, 5].forEach(i => slots[i] && slots[i].classList.add("group-highlight"));
+        }, 900);
+        setTimeout(() => {
+          slots.forEach(s => s && s.classList.remove("group-highlight"));
+        }, 1900);
+      },
+
+      answerBai9R2(optIdx) {
+        const pat = ModuleBai9.pattern;
+        const chosen = pat.options[optIdx];
+        const cards = document.querySelectorAll("#b9-r2-opts .option-card");
+        const fb = document.getElementById("b9-r2-fb");
+        const missingSlot = document.getElementById("pat-slot-missing");
+
+        cards.forEach(c => c.classList.remove("correct", "wrong"));
+        if (chosen.shape === pat.answer) {
+          this.progress.b9Round2Solved = true;
+          cards[optIdx].classList.add("correct");
+          missingSlot.innerHTML = renderShapeSVG(pat.answer, pat.color, 40, 0);
+          missingSlot.classList.remove("missing");
+          missingSlot.classList.add("group-highlight");
+          fb.className = "feedback-box show ok";
+          fb.textContent = "🎉 Đúng rồi! Quy luật lặp lại là: Tam giác – Tròn – Vuông. Sau hình vuông sẽ là Hình tam giác!";
+          SoundManager.playCorrect();
+        } else {
+          cards[optIdx].classList.add("wrong");
+          fb.className = "feedback-box show hint";
+          fb.textContent = "Chưa đúng rồi! Em hãy đọc to dãy hình từ trái sang phải: Tam giác – tròn – vuông, tam giác – tròn – vuông rồi đến hình gì nhé?";
+          SoundManager.playHint();
+        }
+      },
+
+      showApplyDone() {
+        this.progress.b9ApplyDone = true;
+        const fb = document.getElementById("b9-apply-fb");
+        if (fb) {
+          fb.className = "feedback-box show ok";
+          fb.innerHTML = `👏 Rất giỏi! Các em đã biết nhận ra các hình phẳng ngay trong cuộc sống hằng ngày! <br><button class="btn btn-gold btn-sm" style="margin-top:8px; width:100%;" onclick="App.loadBai9Summary()">🏆 Xem đánh giá &amp; khen thưởng cuối bài ➔</button>`;
+        }
+      },
+
+      bindGlobalButtons() {
+        const startBtn = document.getElementById("btn-start");
+        if (startBtn) {
+          startBtn.onclick = (e) => {
+            e.stopPropagation();
+            SoundManager.playClick();
+            this.goMenu();
+          };
+        }
+
+        const homeBtn = document.getElementById("btn-home");
+        if (homeBtn) {
+          homeBtn.onclick = (e) => {
+            e.stopPropagation();
+            SoundManager.playClick();
+            this.goMenu();
+          };
+        }
+
+        document.querySelectorAll(".lesson-card").forEach(card => {
+          card.onclick = (e) => {
+            e.stopPropagation();
+            this.startLesson(card.dataset.lesson);
+          };
+        });
+
+        document.getElementById("btn-sound").onclick = (e) => {
+          const on = SoundManager.toggle();
+          e.currentTarget.textContent = on ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+          if (on) SoundManager.playClick();
+        };
+
+        document.getElementById("btn-play-prompt").onclick = (e) => {
+          e.stopPropagation();
+          SoundManager.playClick();
+          SoundManager.playPromptAudio(this.currentPromptKey);
+        };
+
+        // Modal Thông tin học liệu
+        document.getElementById("btn-info").onclick = () => {
+          SoundManager.playClick();
+          document.getElementById("modal-info").classList.add("open");
+        };
+        document.getElementById("close-info").onclick = () => {
+          document.getElementById("modal-info").classList.remove("open");
+        };
+
+      },
+
+      bindKeyboardShortcuts() {
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            document.getElementById("modal-info").classList.remove("open");
+          } else if (e.key === "r" || e.key === "R") {
+            if (this.currentLesson === 8) TangramBoard.rotateSelected();
+          }
+        });
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => App.init());
+  </script>
+</body>
+</html>
